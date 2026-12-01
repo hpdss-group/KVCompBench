@@ -18,8 +18,7 @@
     "archives": {
       "zipnn": {
         "url": "https://files.pythonhosted.org/packages/97/3c/08fd51416b56a40e3da4cb968b2b1ad424a7123db5c82397076f4d199390/zipnn-0.5.4.tar.gz",
-        "sha256": "abf45dbf41838f83aa2601dfb59c856b557b1df9c07cc243d93098ed889ce650",
-        "timeout_seconds": 1800
+        "sha256": "abf45dbf41838f83aa2601dfb59c856b557b1df9c07cc243d93098ed889ce650"
       }
     },
     "files": {

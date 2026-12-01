@@ -11,8 +11,7 @@
         "url": "https://codeload.github.com/cwida/ALP/tar.gz/31ca0ed11c93c99d3f5b5c30e01a3e1c3832d3ce",
         "sha256": "080807a58508ad4041f00251c14feae3a984d7630046f55aa42b375fb491b6f3",
         "revision": "31ca0ed11c93c99d3f5b5c30e01a3e1c3832d3ce",
-        "repository": "cwida/ALP",
-        "timeout_seconds": 1800
+        "repository": "cwida/ALP"
       }
     },
     "files": {

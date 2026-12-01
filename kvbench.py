@@ -92,19 +92,6 @@ def main():
     doctor.add_argument('--codecs');doctor.add_argument('--settings')
     doctor.add_argument('--gpu',action='store_true',help='Opt in to GPU allocation and correctness checks')
     doctor.add_argument('--report',type=Path)
-    auto=sub.add_parser("autoselect", help="Run adaptive preprocessing with per-cell validation")
-    auto.add_argument("--baseline", type=Path, required=True)
-    auto.add_argument("--settings")
-    auto.add_argument("--input", type=Path)
-    auto.add_argument("--output", type=Path)
-    auto.add_argument("--datasets")
-    auto.add_argument("--paths", default="GPU-GPU,CPU-GPU,CPU-CPU")
-    auto.add_argument("--methods")
-    auto.add_argument("--stage", choices=("A","B","C"), default="C")
-    auto.add_argument("--sample", type=int, default=8)
-    auto.add_argument("--encode-weight", type=float, default=.5)
-    auto.add_argument("--gpu")
-    auto.add_argument("--plan", action="store_true")
     args,extra=parser.parse_known_args()
     if args.command not in ('run','cli') and extra:parser.error('Unexpected arguments: '+' '.join(extra))
     settings = config_path(getattr(args, 'settings', None))
@@ -113,9 +100,6 @@ def main():
         if delegated:
             call(delegated)
             return
-    if args.command == "autoselect":
-        from autoselect_command import run
-        return run(args, ROOT, interpreter, environment, config_path)
     if args.command=='setup':
         names=args.codecs
         if args.optional:

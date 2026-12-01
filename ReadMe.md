@@ -177,19 +177,3 @@ The [RTX 5090 primary-KV results](results/2026-11-29-5090-primary-kv/full/README
 Native KV dictionaries can be selected with `native_kv = true` in a dataset section. DeepSeek window, compressed tiers and index become separate component datasets; Qwen shared scales are counted once. Standard extracted tensors support `request_row_offsets` to keep pages within request boundaries. Native layout implementations participate in measurement fingerprints.
 
 Reports expose component and source views, actual batch sizes, byte-weighted throughput and cumulative elapsed time. Source aggregates require complete component coverage; validation-only rows do not qualify. Large single-frame nvCOMP decoding uses the single-array interface with preallocated output; multiple frames continue to use the batch interface. Codec installation manifests, adapters and fixed dependency versions remain managed by the existing setup mechanism.
-
-## Adaptive preprocessing selection
-
-`python kvbench.py autoselect --baseline benchmark/output/full --gpu GPU-UUID`
-uses the managed codec environment and validates reusable results per cell. It
-keeps model, dtype and execution-path tables separate, samples 17 reversible
-preprocessing configurations, and supplements promising full-slice combinations
-through an adaptive A/B/C search. GPU paths run first by default. Existing raw
-benchmark entry points remain independent.
-
-See [AutoSelection usage and reuse rules](benchmark/compression_framework/autoselection/README.md)
-and the [RTX 5090 raw benchmark and BF16 AutoSelection results](results/2026-12-01-5090-autoselection/full/README.md).
-The publication contains 240 verified raw measurements and 701 verified
-AutoSelection cells, combined offline reports, job contracts and resumable
-checkpoints. SplitZip full-batch warmup buffers are released before timed
-preparation without reducing decode batch size.

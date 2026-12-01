@@ -15,8 +15,7 @@
         "url": "https://codeload.github.com/Intelligent-Microsystems-Lab/SplitZip/tar.gz/f6960f1487ab4a056f8565d749d355739dc8394a",
         "sha256": "ae28ca3de9713199b26682d99022676aacd6bf19f4cb740997d79dd4a5147ee7",
         "revision": "f6960f1487ab4a056f8565d749d355739dc8394a",
-        "repository": "Intelligent-Microsystems-Lab/SplitZip",
-        "timeout_seconds": 1800
+        "repository": "Intelligent-Microsystems-Lab/SplitZip"
       }
     },
     "files": {

@@ -2,4 +2,3 @@
 results/** -text
 *.png -text
 *.gz -text
-benchmark/compression_framework/autoselection/plotly.min.js linguist-vendored

@@ -44,9 +44,6 @@ from measurement_identity import layered_spec, decoder_job
 
 
 def write_rows(out, rows):
-    context=os.environ.get('KVBENCH_SCHEDULER_CONTEXT')
-    if context:
-        for row in rows:row['scheduling']=context
     fields = []
     for row in rows:
         for key in row:
@@ -61,21 +58,11 @@ def write_rows(out, rows):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1]);p.add_argument('--output',type=Path)
-    p.add_argument('--validate-only',action='store_true');p.add_argument('--codecs',help='Optional comma-separated validation subset');p.add_argument('--cpu-only',action='store_true');p.add_argument('--settings',type=Path);p.add_argument('--scheduler-worker',action='store_true',help=argparse.SUPPRESS);args=p.parse_args()
+    p.add_argument('--validate-only',action='store_true');p.add_argument('--codecs',help='Optional comma-separated validation subset');p.add_argument('--cpu-only',action='store_true');p.add_argument('--settings',type=Path);args=p.parse_args()
     root=args.root.resolve();out=(args.output or root/'benchmark/output/kv_pages_v4_fp8').resolve()
     if not out.is_relative_to(root/'benchmark/output'):raise ValueError('Output must be under benchmark/output')
-    config=args.settings or root/'benchmark/settings.txt';c=configparser.ConfigParser(interpolation=None)
-    if not c.read(config):raise FileNotFoundError(config)
-    scheduling=None
-    if args.scheduler_worker:
-        from codec_scheduler import worker_context
-        scheduling=worker_context()
-        if scheduling is None:raise RuntimeError('Missing scheduler worker context')
-    elif c.getboolean('scheduler','enabled',fallback=False):
-        from codec_scheduler import run
-        run(args,config,out)
-        return
     out.mkdir(parents=True,exist_ok=True);journal=out/'progress.jsonl';done,encodes=load_journal(journal)
+    config=args.settings or root/'benchmark/settings.txt';c=configparser.ConfigParser(interpolation=None);c.read(config)
     from batch_policy import parse_batch, parse_max_bytes, resolve_batches
     workers=c.getint('benchmark','cpu_encode_threads',fallback=1)
     encode_request=parse_batch(c.get('benchmark','encode_batch_blocks',fallback='1'))
@@ -107,13 +94,12 @@ def main():
             for name,route in list(routes.items()):
                 reason=unavailable(route,root/'benchmark/compressors')
                 if reason:
-                    if not args.scheduler_worker and (args.codecs or c.get('benchmark','codecs',fallback='').strip()):raise RuntimeError(name+': '+reason)
+                    if args.codecs or c.get('benchmark','codecs',fallback='').strip():raise RuntimeError(name+': '+reason)
                     dataset_omitted[name]=reason;del routes[name]
         omitted.update({filename+'::'+name:reason for name,reason in dataset_omitted.items()})
         using_gpu=any(r.mode.endswith('-GPU') for r in routes.values())
         if using_gpu and not os.environ.get('CUDA_VISIBLE_DEVICES'):raise RuntimeError('Set an authorized CUDA_VISIBLE_DEVICES')
         environment=dict(python=sys.version,torch=torch.__version__,cuda=torch.version.cuda,device=torch.cuda.get_device_name(0) if using_gpu else 'CPU')
-        if scheduling is not None:environment['scheduling']=scheduling
         input_hash=digest(path);sample=pages[0]
         for name,route in routes.items():
             from codec_manager import identity
@@ -219,16 +205,11 @@ def main():
             write_rows(out, rows)
     if (out/'.frames').exists() and not any((out/'.frames').iterdir()):(out/'.frames').rmdir()
     (out/'capabilities.json').write_text(json.dumps(capabilities,indent=2))
-    if not rows:
-        if args.scheduler_worker and c.getboolean('benchmark','skip_unavailable_codecs',fallback=False):
-            (out/'unavailable_codecs.json').write_text(json.dumps(omitted,indent=2))
-            print('SKIPPED no available compatible codecs',flush=True)
-            return
-        raise ValueError('No completed eligible configurations')
+    if not rows:raise ValueError('No completed eligible configurations')
     (out/'unavailable_codecs.json').write_text(json.dumps(omitted,indent=2))
     from benchmark_engine import write_png
     write_png(out/'heatmap.png',rows,tuple(dict.fromkeys(r['codec'] for r in rows)))
     from html_report import write_report
-    write_report(out,None if args.validate_only or args.scheduler_worker else root/'benchmark/output/latest.html')
+    write_report(out,None if args.validate_only else root/'benchmark/output/latest.html')
     print('COMPLETE',len(rows),out,flush=True)
 if __name__=='__main__':main()

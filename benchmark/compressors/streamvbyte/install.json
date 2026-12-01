@@ -11,8 +11,7 @@
         "url": "https://codeload.github.com/fast-pack/streamvbyte/tar.gz/60286c56cc61f16dfbe003d6e1ac84ad48ad4e8b",
         "sha256": "70d0ff5c5a67555a3342f1bc0ca572c17d0462cf866f03cae28e11a36e0d228e",
         "revision": "60286c56cc61f16dfbe003d6e1ac84ad48ad4e8b",
-        "repository": "fast-pack/streamvbyte",
-        "timeout_seconds": 1800
+        "repository": "fast-pack/streamvbyte"
       }
     },
     "files": {

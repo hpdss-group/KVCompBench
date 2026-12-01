@@ -25,9 +25,6 @@ import tarfile
 import tempfile
 import time
 import urllib.request
-import urllib.error
-import http.client
-import ssl
 import venv
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -240,34 +237,6 @@ def source_file(package, relative):
 
 
 def download(item, cache):
-    """Retry transient transport errors without relaxing pins or the time budget."""
-    limit = int(item.get('timeout_seconds', 300))
-    if not 1 <= limit <= 1800:
-        raise ValueError('Download timeout must be between 1 and 1800 seconds')
-    deadline = time.monotonic() + limit
-    for attempt in range(3):
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            raise TimeoutError('Pinned download exceeded its time limit: ' + item['url'])
-        request = dict(item, timeout_seconds=max(1, int(remaining)))
-        try:
-            return _download_once(request, cache)
-        except urllib.error.HTTPError as error:
-            if error.code not in (408, 429, 500, 502, 503, 504):
-                raise
-            failure = error
-        except (urllib.error.URLError, ConnectionError, TimeoutError,
-                http.client.IncompleteRead, ssl.SSLEOFError) as error:
-            failure = error
-        if attempt == 2:
-            raise RuntimeError('Pinned download failed after three transport attempts: ' + item['url']) from failure
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            raise TimeoutError('Pinned download exceeded its time limit: ' + item['url']) from failure
-        time.sleep(min(2 ** attempt, remaining))
-
-
-def _download_once(item, cache):
     url, expected = item['url'], item['sha256']
     if not url.startswith('https://') or re.fullmatch('[0-9a-f]{64}', expected) is None:
         raise ValueError('Downloads require HTTPS and a SHA-256 pin')
@@ -331,45 +300,34 @@ def write_verified(path, raw, expected):
 
 def fetch_sources(spec, destination, cache):
     missing = False
-    files = spec.get('files', {})
-    for relative, item in files.items():
+    for relative, item in spec.get('files', {}).items():
         target = contained(destination, relative)
         if not target.exists():
             missing = True
         elif not target.is_file() or digest(target) != item.get('installed_sha256', item['sha256']):
             raise ValueError('Existing managed source has changed: ' + str(target))
-    if files and not missing:
+    if spec.get('files') and not missing:
         return destination
-    for relative, entry in files.items():
-        if 'url' in entry and ('archive' in entry or 'member' in entry):
-            raise ValueError('Ambiguous source entry: ' + relative)
-    required = {entry['archive'] for entry in files.values() if 'url' not in entry}
-    archives = {name: download(spec['archives'][name], cache) for name in sorted(required)}
-    def store(relative, entry, raw):
-        if len(raw) > 64 * 1024 * 1024:
-            raise ValueError('Source file exceeds 64 MiB: ' + relative)
-        if hashlib.sha256(raw).hexdigest() != entry['sha256']:
-            raise ValueError('Pinned source changed: ' + relative)
-        if entry.get('patches'):
-            text = raw.decode('utf-8')
-            for patch in entry['patches']:
-                if not patch['old'] or text.count(patch['old']) != 1:
-                    raise ValueError('Source patch precondition failed: ' + relative)
-                text = text.replace(patch['old'], patch['new'], 1)
-            raw = text.encode('utf-8')
-        write_verified(contained(destination, relative), raw, entry.get('installed_sha256', entry['sha256']))
-    for relative, entry in files.items():
-        if 'url' in entry:
-            target = contained(destination, relative)
-            if not target.exists():store(relative, entry, download(entry, cache).read_bytes())
+    archives = {name: download(item, cache) for name, item in spec.get('archives', {}).items()}
     with ExitStack() as stack:
         opened = {name: stack.enter_context(tarfile.open(path)) for name, path in archives.items()}
         entries = [(relative, entry, opened[entry['archive']].getmember(entry['member']))
-                   for relative, entry in files.items() if 'url' not in entry]
+                   for relative, entry in spec.get('files', {}).items()]
         for relative, entry, member in sorted(entries, key=lambda x: (x[1]['archive'], x[2].offset_data)):
+            path = contained(destination, relative)
             if not member.isfile() or member.size > 64 * 1024 * 1024:
                 raise ValueError('Invalid source archive member')
-            store(relative, entry, opened[entry['archive']].extractfile(member).read())
+            raw = opened[entry['archive']].extractfile(member).read()
+            if hashlib.sha256(raw).hexdigest() != entry['sha256']:
+                raise ValueError('Pinned archive member changed: ' + relative)
+            if entry.get('patches'):
+                text = raw.decode('utf-8')
+                for patch in entry['patches']:
+                    if not patch['old'] or text.count(patch['old']) != 1:
+                        raise ValueError('Source patch precondition failed: ' + relative)
+                    text = text.replace(patch['old'], patch['new'], 1)
+                raw = text.encode('utf-8')
+            write_verified(path, raw, entry.get('installed_sha256', entry['sha256']))
     return destination
 
 

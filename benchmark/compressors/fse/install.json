@@ -11,8 +11,7 @@
         "url": "https://codeload.github.com/Cyan4973/FiniteStateEntropy/tar.gz/9f30e0918f87bd835fa040d922a208d7b219e50b",
         "sha256": "bffa31c2fc50b70a9b4108ac6b7de18fb318e90e98f8310d77e43062c6300dea",
         "revision": "9f30e0918f87bd835fa040d922a208d7b219e50b",
-        "repository": "Cyan4973/FiniteStateEntropy",
-        "timeout_seconds": 1800
+        "repository": "Cyan4973/FiniteStateEntropy"
       }
     },
     "files": {

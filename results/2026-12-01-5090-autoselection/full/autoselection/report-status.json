@@ -1,8 +1,0 @@
-{
-  "measurement_complete": true,
-  "report_complete": true,
-  "successful": 701,
-  "failed": 0,
-  "repair": "SplitZip warmup buffers released before timed full-batch preparation; three failed full-slice cells remeasured and verified",
-  "decode_batch_blocks": 15360
-}

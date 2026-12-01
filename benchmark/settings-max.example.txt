@@ -2,14 +2,16 @@
 name = linux-x86_64-paper-cuda13
 
 [benchmark_datasets]
-deepseek_bf16.pt = 131072
-qwen_bf16.pt = 131072
-deepseek_fp8_e4m3fn.pt = 268320
-deepseek_fp8_e5m2.pt = 268320
-qwen_fp8_e4m3fn.pt = 268320
-qwen_fp8_e5m2.pt = 268320
+common_deepseek_bf16.pt = 131072
+common_deepseek_fp8_e4m3fn.pt = 132096
+common_deepseek_fp8_e5m2.pt = 132096
+common_qwen_bf16.pt = 131072
+common_qwen_fp8_e4m3fn.pt = 135168
+common_qwen_fp8_e5m2.pt = 135168
 
 [benchmark]
+lcm_bf16 = 32
+lcm_fp8 = 1
 encode_batch_blocks = max
 cpu_encode_threads = 1
 decode_batch_blocks = max
@@ -20,54 +22,44 @@ execution_device = declared
 max_batch_bytes = max
 max_batch_memory_fraction = 0.5
 
-[dataset:qwen_bf16.pt]
+[dataset:common_deepseek_bf16.pt]
 layout = kv
-axes = layer,kv,batch,head,token,dim
-page_tokens = 32
-kv_semantics = separate
-
-[dataset:deepseek_bf16.pt]
-layout = kv
-axes = layer,token,latent
+dtype = bf16
 page_tokens = 128
-kv_semantics = shared
-
-[dataset:deepseek_fp8_e4m3fn.pt]
-layout = kv
 axes = layer,token,latent
-page_tokens = 520
 kv_semantics = shared
-dtype = fp8_e4m3fn
 
-[dataset:deepseek_fp8_e5m2.pt]
+[dataset:common_deepseek_fp8_e4m3fn.pt]
 layout = kv
+dtype = fp8_e4m3fn
+page_tokens = 256
 axes = layer,token,latent
-page_tokens = 520
 kv_semantics = shared
-dtype = fp8_e5m2
 
-[dataset:qwen_fp8_e4m3fn.pt]
+[dataset:common_deepseek_fp8_e5m2.pt]
 layout = kv
+dtype = fp8_e5m2
+page_tokens = 256
+axes = layer,token,latent
+kv_semantics = shared
+
+[dataset:common_qwen_bf16.pt]
+layout = kv
+dtype = bf16
+page_tokens = 32
 axes = layer,kv,batch,head,token,dim
-page_tokens = 129
 kv_semantics = separate
+
+[dataset:common_qwen_fp8_e4m3fn.pt]
+layout = kv
 dtype = fp8_e4m3fn
-
-[dataset:qwen_fp8_e5m2.pt]
-layout = kv
+page_tokens = 64
 axes = layer,kv,batch,head,token,dim
-page_tokens = 129
 kv_semantics = separate
-dtype = fp8_e5m2
 
-[scheduler]
-# gpu-first, cpu-first, or simultaneous; defaults to GPU first.
-phase_order = gpu-first
-# Independent codec processes. Serial execution is the default.
-enabled = false
-cpu_workers = 2
-cpu_cores_per_worker = 1
-# auto: all idle GPUs; positive integer: at most N idle GPUs.
-# visible: CUDA_VISIBLE_DEVICES; ids:2 or ids:0,2: explicit device indices.
-# An inherited CUDA_VISIBLE_DEVICES always restricts the selection.
-gpus = auto
+[dataset:common_qwen_fp8_e5m2.pt]
+layout = kv
+dtype = fp8_e5m2
+page_tokens = 64
+axes = layer,kv,batch,head,token,dim
+kv_semantics = separate

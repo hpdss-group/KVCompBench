@@ -1,6 +1,0 @@
-{
-  "loomkv-repro-bf16": {
-    "zh": "\u975e\u5b98\u65b9\u590d\u73b0\uff1aBF16 \u4e24\u7ea73-bit\u7f16\u7801\uff0c\u901a\u7528\u9759\u6001\u7801\u672c\u3002\u81ea\u5b9a\u4e49\u5206\u5757\u5e27\uff1b\u65e0\u6bcfhead\u6821\u51c6\u3001PRMT\u4f18\u5316\u6216\u878d\u5408attention\uff0c\u541e\u5410\u4e0d\u4ee3\u8868\u8bba\u6587\u5b9e\u73b0\u3002",
-    "en": "Unofficial reproduction: BF16 two-level 3-bit coding with an independent generic static codebook. Custom tile frame; no per-head calibration, PRMT kernels, or fused attention. Throughput is not the paper implementation."
-  }
-}
