@@ -1,0 +1,115 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Lossless Compression of FP8 KV Caches — Benchmark Study</title>
+<meta name="description" content="A reproducible FP8 KV benchmark study of codecs, page size, layer effects, and transforms."/>
+<link rel="stylesheet" href="style.css"/><link rel="canonical" href="https://hpdss-group.github.io/KVCompBench/blog/fp8-lossless-2026/"/><meta property="og:title" content="Lossless Compression of FP8 KV Caches: What Actually Helps?"/><meta property="og:type" content="article"/><meta property="og:url" content="https://hpdss-group.github.io/KVCompBench/blog/fp8-lossless-2026/"/><script src="engagement.js" defer></script></head><body>
+<header class="topbar"><a href="../../">Benchmark report</a><span class="identity">KV CACHE SYSTEMS · RESEARCH NOTES</span><span class="chip">BENCHMARK STUDY</span></header>
+<div class="container"><main class="article"><div class="meta">FP8 REPORT · 9 NOV 2026 · LOSSLESS KV</div>
+<h1 class="article-title">Lossless Compression of FP8 KV Caches: What Actually Helps?</h1>
+<p><strong>A benchmark study of FP8 formats, chunk geometry, layer heterogeneity, and reversible transforms.</strong></p>
+<p><em>Draft · 9 November 2026 · RTX 5090 · Qwen / DeepSeek cache exports</em></p>
+<p><strong>KVCompBench: lossless first.</strong> We are building an extensible, reproducible <strong>lossless KV cache compression benchmark</strong> covering <strong>BF16, FP8 (E4M3FN/E5M2)</strong> and additional formats. The suite is intended to work with <strong>LMCache or other KV storage/serving backends</strong>, helping practitioners compare codecs by compression ratio, CPU encoding cost, GPU decoding support, and real cache layout. <strong>Suggestions, test cases and collaborations are welcome.</strong></p>
+<blockquote><strong>At a glance.</strong> FP8 KV remains compressible after quantization, but its compressibility depends strongly on storage layout and chunk size. Across the tested layouts, Zstd-3 is a practical CPU-encode/GPU-decode baseline; many extra transforms cost more than they save.</blockquote>
+<h2 id="s1">Why this matters</h2>
+<p>Moving FP8 KV between GPU memory and an external tier still consumes significant storage and transport bandwidth. Lossless compression can shrink the bytes without changing any stored FP8 values, but high compression ratio is not enough: encoding latency, GPU decompression throughput, and the way KV data is grouped into independently readable frames all matter.</p>
+<p>Our current study compares codec behavior on the <strong>same FP8 payloads and a consistent measurement convention</strong>, rather than claiming an LMCache production speedup. This analysis complements the proposals in <a href="https://github.com/LMCache/LMCache/issues/4498">LMCache RFC #4498</a>.</p>
+<h2 id="s2">TL;DR</h2>
+<ul><li><strong>Page geometry matters.</strong> In the Qwen E4M3FN export, moving Zstd-3 from 16 to 256 tokens per independent page improves the raw payload ratio from 1.185× to 1.354×.</li><li><strong>Compression varies by layer.</strong> Early Qwen layers are much more compressible than later layers. That motivates group-aware compression policies, but it must be checked on independent requests.</li><li><strong>A reversible transform is not free.</strong> Channel-major reordering modestly improves some Qwen ratios but costs CPU preprocessing and GPU inverse-transform throughput; for the tested DeepSeek MLA-style data it adds little value.</li></ul>
+<h2 id="s3">Measurement protocol</h2>
+<p>The exported Qwen data contains <strong>16 K/V layers</strong>, each with separate tensors of shape <code>[1, 4, 8192, 256]</code>. A 256-token page contains <strong>512 KiB per layer</strong> when K and V are encoded together. The exported DeepSeek data contains <strong>43 shared-latent layers</strong>, each shaped <code>[15095, 512]</code>; 256 tokens occupy <strong>128 KiB per layer</strong>. These are sample-specific shapes, not universal LMCache cache geometries.</p>
+<p>We evaluate <strong>E4M3FN and E5M2</strong> without re-quantizing. Each layer-level token window is compressed independently. Reported compression ratios divide original FP8 payload bytes by codec payload bytes <strong>plus 40 B of indexing per frame</strong>; auxiliary scale data and full serving record descriptors are excluded. All reported codec outputs pass byte-exact recovery.</p>
+<p>Throughput is computed from <strong>uncompressed FP8 bytes / elapsed time</strong>. CPU numbers use a single process with per-frame encoding. GPU figures use nvCOMP with compressed input, output buffers, and decoder configuration already resident and prepared on an RTX 5090; the timed scope includes GPU decompression and synchronization, but <strong>excludes H2D/D2H transfers</strong>. Qwen/DeepSeek E4M3FN Zstd-3 and Zstd-6 use three matched independent reruns and report medians; DeepSeek E5M2 Zstd-3 uses a separate three-run median. Other throughput figures come from previous runs.</p>
+<h2 id="s4">Finding 1 — Compression is sensitive to chunk size</h2>
+<figure><img loading="lazy" src="figures/chunk_size.png" alt="Compression ratio versus tokens per independently decodable page"/><figcaption>Figure 1. Qwen curves cover all 16 exported layers; DeepSeek curves use three sampled layers. The panels intentionally have distinct coverage and should not be treated as equal-sized experiments.</figcaption></figure>
+<p>For Qwen, 16 tokens per page correspond to 32 KiB of raw K+V per layer; for DeepSeek shared latent, they represent only 8 KiB. A larger independent frame allows the codec to exploit more local repetition, but it also increases the amount of KV to read and expand for a partial hit. Benchmarking only arbitrary 512-byte slices obscures that tradeoff.</p>
+<h2 id="s5">Finding 2 — Codec comparison: compression ratio vs. throughput</h2>
+<p>The following two tables report <strong>raw (no preprocessing)</strong> 256-token frames. Both CPU and GPU throughput use <strong>uncompressed KV GB/s</strong>. Brotli is included as a CPU-only baseline; no GPU throughput is inferred for it. The full eight-codec E4M3FN GPU comparison includes Zstd-6 and Snappy, which were additionally measured for this figure.</p>
+<h3>Qwen3.8-27B</h3>
+<div class="table-scroll"><table><thead><tr><th>FP8</th><th>Codec</th><th>Ratio</th><th>CPU encode GB/s</th><th>GPU decode GB/s</th></tr></thead><tbody>
+<tr><td>E4M3FN</td><td>Zstd-1</td><td>1.327×</td><td>0.244</td><td>20.09</td></tr>
+<tr><td>E4M3FN</td><td>Zstd-3</td><td>1.354×</td><td>0.217</td><td>29.50</td></tr>
+<tr><td>E4M3FN</td><td>Zstd-6</td><td>1.357×</td><td>0.104</td><td>29.75</td></tr>
+<tr><td>E4M3FN</td><td>Zstd-9</td><td>1.358×</td><td>0.118</td><td>21.58</td></tr>
+<tr><td>E4M3FN</td><td>Deflate-6</td><td>1.327×</td><td>0.023</td><td>4.31</td></tr>
+<tr><td>E4M3FN</td><td>LZ4</td><td>1.060×</td><td>0.505</td><td>27.89</td></tr>
+<tr><td>E4M3FN</td><td>LZ4-HC 9</td><td>1.131×</td><td>0.036</td><td>31.96</td></tr>
+<tr><td>E4M3FN</td><td>Snappy</td><td>1.026×</td><td>0.782</td><td>68.60</td></tr>
+<tr><td>E4M3FN</td><td>Brotli 5</td><td>1.449×</td><td>0.041</td><td>CPU-only</td></tr>
+<tr><td>E5M2</td><td>Zstd-1</td><td>1.682×</td><td>0.247</td><td>20.64</td></tr>
+<tr><td>E5M2</td><td>Zstd-3</td><td>1.709×</td><td>0.221</td><td>21.79</td></tr>
+<tr><td>E5M2</td><td>Zstd-9</td><td>1.714×</td><td>0.087</td><td>21.64</td></tr>
+<tr><td>E5M2</td><td>Deflate-6</td><td>1.614×</td><td>0.016</td><td>4.59</td></tr>
+<tr><td>E5M2</td><td>LZ4</td><td>1.131×</td><td>0.388</td><td>27.26</td></tr>
+<tr><td>E5M2</td><td>LZ4-HC 9</td><td>1.235×</td><td>0.041</td><td>31.42</td></tr>
+<tr><td>E5M2</td><td>Brotli 5</td><td>1.809×</td><td>0.052</td><td>CPU-only</td></tr>
+</tbody></table></div>
+<h3>DeepSeek-V4-Flash</h3>
+<div class="table-scroll"><table><thead><tr><th>FP8</th><th>Codec</th><th>Ratio</th><th>CPU encode GB/s</th><th>GPU decode GB/s</th></tr></thead><tbody>
+<tr><td>E4M3FN</td><td>Zstd-1</td><td>1.196×</td><td>0.364</td><td>26.65</td></tr>
+<tr><td>E4M3FN</td><td>Zstd-3</td><td>1.197×</td><td>0.375</td><td>35.52</td></tr>
+<tr><td>E4M3FN</td><td>Zstd-6</td><td>1.197×</td><td>0.350</td><td>34.51</td></tr>
+<tr><td>E4M3FN</td><td>Zstd-9</td><td>1.197×</td><td>0.373</td><td>25.88</td></tr>
+<tr><td>E4M3FN</td><td>Deflate-6</td><td>1.195×</td><td>0.023</td><td>9.35</td></tr>
+<tr><td>E4M3FN</td><td>LZ4</td><td>0.997×</td><td>0.689</td><td>92.32</td></tr>
+<tr><td>E4M3FN</td><td>LZ4-HC 9</td><td>0.999×</td><td>0.045</td><td>120.16</td></tr>
+<tr><td>E4M3FN</td><td>Snappy</td><td>1.000×</td><td>1.865</td><td>131.44</td></tr>
+<tr><td>E4M3FN</td><td>Brotli 5</td><td>1.206×</td><td>0.110</td><td>CPU-only</td></tr>
+<tr><td>E5M2</td><td>Zstd-1</td><td>1.408×</td><td>0.357</td><td>26.83</td></tr>
+<tr><td>E5M2</td><td>Zstd-3</td><td>1.410×</td><td>0.397</td><td>26.14</td></tr>
+<tr><td>E5M2</td><td>Zstd-9</td><td>1.404×</td><td>0.104</td><td>21.67</td></tr>
+<tr><td>E5M2</td><td>Deflate-6</td><td>1.374×</td><td>0.016</td><td>9.87</td></tr>
+<tr><td>E5M2</td><td>LZ4</td><td>0.998×</td><td>0.690</td><td>92.77</td></tr>
+<tr><td>E5M2</td><td>LZ4-HC 9</td><td>1.009×</td><td>0.045</td><td>78.27</td></tr>
+<tr><td>E5M2</td><td>Brotli 5</td><td>1.416×</td><td>0.107</td><td>CPU-only</td></tr>
+</tbody></table></div>
+<p>Brotli-5 achieves <strong>1.809× on Qwen E5M2</strong> but with much slower CPU encoding than Zstd-3 and no measured GPU decompressor. LZ4-HC9 offers a modest improvement over LZ4 on Qwen at a substantial CPU cost, while both provide little or no compression on the tested DeepSeek payloads. In a direct, matched <strong>three-run comparison</strong> on E4M3FN, Zstd-3 versus Zstd-6 GPU decoding gives <strong>29.50 vs. 29.75 GB/s</strong> on Qwen and <strong>35.52 vs. 34.51 GB/s</strong> on DeepSeek. Their GPU decode speeds are therefore comparable, not consistently better at level 6. Zstd-6 gains only ~0.20% in Qwen compression ratio while nearly halving CPU encoding throughput (<strong>0.217 to 0.104 GB/s</strong>). This is why <strong>Zstd-3 remains a practical balanced default</strong>, rather than claiming a universally optimal level based on one decoder timing.</p>
+<figure><img loading="lazy" src="figures/codec_tradeoff.png" alt="E4M3FN codec throughput versus compression ratio"/><figcaption>Figure 2. <strong>E4M3FN only.</strong> The upper panels show eight GPU-decodable methods for each model, with Zstd levels summarized as a family and listed separately below with exact compression ratios and GPU decoding rates. <strong>Qwen Zstd-6</strong> is emphasized for its slightly higher compression ratio and GPU throughput than Zstd-3 in matched runs; <strong>DeepSeek Zstd-3</strong> has higher GPU throughput than Zstd-6. CPU encoding throughput remains a separate consideration. Brotli lacks a measured GPU decoder, and host/device transfers are excluded.</figcaption></figure>
+<p>The published <strong>FP8Lin</strong> design in <a href="https://github.com/LMCache/LMCache/pull/6128">LMCache PR #6128</a> is highly relevant to FP8 KV but is <strong>not scored on these specific exports</strong>: Qwen head dimension 256 and DeepSeek&#x27;s shared-latent layout do not directly match the prototype&#x27;s supported input layout. It would require a verified adaptation or compatible capture.</p>
+<h2 id="s6">Finding 3 — Compressibility is not uniform across layers</h2>
+<figure><img loading="lazy" src="figures/layers.png" alt="Per-layer Qwen K and V compression ratios"/><figcaption>Figure 3. Qwen Zstd-3, 256-token pages, K and V measured separately by layer. Early layers are often far more compressible. Zero-byte frequency in these exports is negligible, so trivial zero fill does not explain the pattern.</figcaption></figure>
+<p>A single global compression decision misses these differences. A future cache-aware policy could choose a codec or bypass compression per layer/group, but any such policy must account for the cost of metadata, extra CPU work, and GPU decompression. Our current cross-window test is not yet a cross-request validation.</p>
+<h2 id="s7">Finding 4 — How much do reversible transforms really improve compression?</h2>
+<p>The following <strong>full-export Zstd-3</strong> measurements include the change in compression ratio relative to the raw layout (percentage change in the <strong>ratio</strong>, not additional storage reduction). CPU encoding includes preprocessing, and GPU throughput includes the inverse transform. All methods use 256-token pages.</p>
+<div class="table-scroll"><table><thead><tr><th>Capture</th><th>FP8</th><th>Preprocessing</th><th>Ratio</th><th>Δ vs. raw</th><th>CPU GB/s</th><th>GPU decode + inverse GB/s</th></tr></thead><tbody>
+<tr><td>Qwen</td><td>E4M3FN</td><td>None (raw)</td><td>1.354×</td><td>— (baseline)</td><td>0.201</td><td>21.33</td></tr>
+<tr><td>Qwen</td><td>E4M3FN</td><td>Channel-major</td><td>1.368×</td><td><strong>+1.02%</strong></td><td>0.212</td><td>11.41</td></tr>
+<tr><td>Qwen</td><td>E4M3FN</td><td>Sign-byte remap</td><td>1.354×</td><td>+0.00%</td><td>0.114</td><td>20.06</td></tr>
+<tr><td>Qwen</td><td>E4M3FN</td><td>FP8 field separation</td><td>1.288×</td><td>-4.93%</td><td>0.055</td><td>20.72</td></tr>
+<tr><td>Qwen</td><td>E4M3FN</td><td>Bitshuffle (8-byte)</td><td>1.255×</td><td>-7.32%</td><td>0.025</td><td>18.77</td></tr>
+<tr><td>Qwen</td><td>E5M2</td><td>None (raw)</td><td>1.709×</td><td>— (baseline)</td><td>0.221</td><td>21.79</td></tr>
+<tr><td>Qwen</td><td>E5M2</td><td>Channel-major</td><td>1.733×</td><td><strong>+1.37%</strong></td><td>0.189</td><td>11.65</td></tr>
+<tr><td>Qwen</td><td>E5M2</td><td>Sign-byte remap</td><td>1.709×</td><td>+0.00%</td><td>0.113</td><td>20.27</td></tr>
+<tr><td>Qwen</td><td>E5M2</td><td>FP8 field separation</td><td>1.483×</td><td>-13.26%</td><td>0.054</td><td>21.13</td></tr>
+<tr><td>DeepSeek</td><td>E4M3FN</td><td>None (raw)</td><td>1.197×</td><td>— (baseline)</td><td>0.473</td><td>27.57</td></tr>
+<tr><td>DeepSeek</td><td>E4M3FN</td><td>Channel-major</td><td>1.196×</td><td>-0.08%</td><td>0.317</td><td>20.02</td></tr>
+<tr><td>DeepSeek</td><td>E4M3FN</td><td>Sign-byte remap</td><td>1.197×</td><td>+0.00%</td><td>0.144</td><td>24.41</td></tr>
+<tr><td>DeepSeek</td><td>E4M3FN</td><td>FP8 field separation</td><td>1.030×</td><td>-13.96%</td><td>0.060</td><td>25.46</td></tr>
+<tr><td>DeepSeek</td><td>E5M2</td><td>None (raw)</td><td>1.410×</td><td>— (baseline)</td><td>0.397</td><td>26.14</td></tr>
+<tr><td>DeepSeek</td><td>E5M2</td><td>Channel-major</td><td>1.406×</td><td>-0.24%</td><td>0.312</td><td>20.04</td></tr>
+<tr><td>DeepSeek</td><td>E5M2</td><td>FP8 field separation</td><td>1.108×</td><td>-21.40%</td><td>0.057</td><td>23.91</td></tr>
+</tbody></table></div>
+<p>The <strong>compression-ratio uplift</strong> is modest even in the best case: Qwen E4M3FN improves from 1.354× to 1.368× (<strong>+1.02%</strong>) with channel-major layout, and Qwen E5M2 from 1.709× to 1.733× (<strong>+1.37%</strong>). Both changes reduce GPU decode + inverse throughput from about 21–22 GB/s to about 11–12 GB/s. Channel-major does <strong>not</strong> improve the two DeepSeek formats. Sign-byte remapping is almost neutral for ratio, while FP8 sign/exponent/mantissa field separation worsens Zstd-3 ratios on these raw captures.</p>
+<p>The full-export GPU runs also include <strong>bitshuffle</strong> for Qwen E4M3FN, where it reduces the Zstd-3 ratio from 1.354× to 1.255× (<strong>−7.32%</strong>) and GPU decode+inverse throughput from 21.33 to 18.77 GB/s. Other full-export format/method combinations were not all run (in particular, DeepSeek E5M2 sign-byte remapping); missing rows are <strong>not measurements</strong>. We screened additional transforms (anchor XOR, token/channel reordering, and KV regrouping) on limited layers: the 130-case sampled-layer CPU matrix will be included with the future reproducible benchmark release; those sampled numbers are not mixed into the full-export GPU table.</p>
+<h2 id="s8">Does faster GPU decoding imply faster retrieval?</h2>
+<figure><img loading="lazy" src="figures/fetch.png" alt="Naive CPU-to-GPU fetch versus raw H2D"/><figcaption>Figure 4. In an unoptimized pageable-DRAM measurement, packed H2D + nvCOMP setup + GPU decode was slower than a single raw H2D. The setup differs from GDS/RDMA and from LMCache&#x27;s production serving pipeline; these numbers establish a caution, not a conclusion about those paths.</figcaption></figure>
+<p>This is why the RFC benchmark should distinguish codec throughput from real transfer latency, while first-party integration work should evaluate the end-to-end pipeline once layout, frame descriptors, GPU staging, and synchronization are defined.</p>
+<h2 id="s9">Reproducibility and limitations</h2>
+<ul><li>Only the exported data available for this experiment is evaluated, not multiple independent prompts or all production layers.</li><li>FP8 payload bytes were verified exactly. Existing scales are retained separately; full-record/scale-inclusive ratios remain future work.</li><li>Logical 256-token windows are not guaranteed to equal LMCache&#x27;s effective chunk size for every heterogeneous KV group.</li><li>CPU timing is sensitive to worker count and Python-level page preparation; GPU-resident decode excludes host transfers, storage I/O and serving contention.</li><li>FP8Lin and other specialized methods must meet the same correctness, layout and GPU-backend requirements before entering the common GPU table.</li></ul>
+<h2 id="s10">Next steps</h2>
+<p>We plan to align the benchmark with the LMCache GPU decompression record format and codec APIs, obtain independent KV traces for train/test separation, and evaluate real L2 retrieval. <strong>No additional preprocessing is being introduced for the three new baselines.</strong></p>
+<p>For coordination, see <a href="https://github.com/LMCache/LMCache/issues/4498">LMCache RFC #4498</a> and the Zstd/portable-record interface discussions in <a href="https://github.com/LMCache/LMCache/pull/5479">#5479</a> and <a href="https://github.com/LMCache/LMCache/pull/5480">#5480</a>.</p>
+<div class="footer">Benchmark study · Codec-level measurements, not production-serving latency. See the reproducibility and limitations section.</div><div class="article-engagement" aria-label="Article engagement">
+  <span class="article-engagement-views" title="Approximate page views · counted once per browser tab session">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M2.25 12s3.5-6.5 9.75-6.5 9.75 6.5 9.75 6.5-3.5 6.5-9.75 6.5S2.25 12 2.25 12Z"/>
+      <circle cx="12" cy="12" r="2.8"/>
+    </svg>
+    <span id="article-view-count" aria-label="Views" aria-live="polite">—</span>
+  </span>
+  <button id="article-like-button" type="button" class="article-engagement-like" aria-pressed="false" aria-label="Like this article" title="Like this article">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M7 10V21H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Z"/>
+      <path d="M7 10l4-7a2 2 0 0 1 3.7 1.1L14 9h5.8a2 2 0 0 1 2 2.4l-1.4 7.5a2.5 2.5 0 0 1-2.5 2.1H7"/>
+    </svg>
+    <span id="article-like-count" aria-live="polite">—</span>
+  </button>
+</div></main><nav class="toc"><div class="toc-label">IN THIS ARTICLE</div><a href="#s1">Why this matters</a><a href="#s2">TL;DR</a><a href="#s3">Measurement protocol</a><a href="#s4">Finding 1 — Compression is sensitive to chunk size</a><a href="#s5">Finding 2 — Codec comparison: compression ratio vs. throughput</a><a href="#s6">Finding 3 — Compressibility is not uniform across layers</a><a href="#s7">Finding 4 — How much do reversible transforms really improve compression?</a><a href="#s8">Does faster GPU decoding imply faster retrieval?</a><a href="#s9">Reproducibility and limitations</a><a href="#s10">Next steps</a></nav></div></body></html>

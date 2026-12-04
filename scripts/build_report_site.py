@@ -1,4 +1,4 @@
-"""Generate the current report templates from output data and build a two-page site."""
+"""Build current benchmark reports and publish the research articles."""
 import argparse
 import hashlib
 import json
@@ -31,6 +31,9 @@ def build(output):
         canonical = source.read_bytes().replace(b"\r\n", b"\n")
         source.write_bytes(canonical)
         shutil.copyfile(source, output / name)
+    articles = ROOT / 'blog'
+    if articles.is_dir():
+        shutil.copytree(articles, output / 'blog')
     (output / '.nojekyll').touch()
     manifest = ROOT / 'benchmark/output/publication-manifest.json'
     if manifest.exists():
@@ -42,7 +45,7 @@ def build(output):
         for name in ('index.html', 'heatmap.html'):
             record.setdefault('sha256', {})[name] = hashlib.sha256((reports / name).read_bytes()).hexdigest()
         manifest.write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8', newline='\n')
-    print('Built two pages from output data using current templates:', output)
+    print('Built reports from output data and copied research articles:', output)
 
 
 if __name__ == '__main__':

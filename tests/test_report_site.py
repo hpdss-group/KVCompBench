@@ -17,6 +17,26 @@ spec.loader.exec_module(site)
 
 
 class WebsiteSource(unittest.TestCase):
+    def test_research_article_and_assets_are_published_with_reports(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            reports = root / 'benchmark/output'
+            reports.mkdir(parents=True)
+            (reports / 'index.html').write_bytes(b'current auto')
+            (reports / 'heatmap.html').write_bytes(b'current raw')
+            article = root / 'blog/fp8-lossless-2026'
+            (article / 'figures').mkdir(parents=True)
+            assets = {'index.html': b'research article', 'style.css': b'css',
+                      'engagement.js': b'js', 'figures/example.png': b'png bytes'}
+            for name, data in assets.items():
+                (article / name).write_bytes(data)
+            with patch.object(site, 'ROOT', root), patch.object(site.subprocess, 'run'):
+                site.build(root / 'site')
+            for name, data in assets.items():
+                self.assertEqual((root / 'site/blog/fp8-lossless-2026' / name).read_bytes(), data)
+            self.assertEqual((root / 'site/index.html').read_bytes(), b'current auto')
+            self.assertEqual((root / 'site/heatmap.html').read_bytes(), b'current raw')
+
     def test_stale_docs_are_never_used_as_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()

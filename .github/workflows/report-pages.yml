@@ -3,6 +3,7 @@ on:
   push:
     branches: [KVCompBench-lossless]
     paths:
+      - 'blog/**'
       - 'benchmark/output/**'
       - 'benchmark/autoselection/report.py'
       - 'benchmark/autoselection/report_template.html'

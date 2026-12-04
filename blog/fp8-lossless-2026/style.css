@@ -1,0 +1,58 @@
+
+:root {color-scheme:light;--ink:#1c2d3a;--ink-soft:#4e606e;--line:#dbe2e8;--bg:#f6f7f8;--paper:#fff;--brand:#b65d34;--navy:#23486b}
+* {box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+a{color:#175a8a;text-decoration:none}a:hover{text-decoration:underline}
+.topbar{background:var(--paper);border-bottom:1px solid var(--line);padding:16px max(26px,calc((100% - 1360px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
+.identity{font-weight:750;letter-spacing:.015em;font-size:14px;color:var(--navy)}.chip{font-size:12px;font-weight:650;color:#935132;background:#f9ece5;border:1px solid #edc6b6;border-radius:20px;padding:2px 12px}
+.container{display:grid;grid-template-columns:minmax(0,1000px) 250px;gap:52px;max-width:1360px;margin:0 auto;padding:35px 22px 90px}
+.article{background:var(--paper);padding:40px 48px 65px;border:1px solid var(--line);border-radius:11px;box-shadow:0 3px 18px rgba(23,47,64,.04)}
+.meta{font-size:12px;color:#6b7781;text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+h1.article-title{font-size:35px;line-height:1.15;letter-spacing:-.04em;margin:13px 0 16px;font-weight:800;color:#18344b}
+h2{font-size:23px;line-height:1.3;letter-spacing:-.026em;margin:36px 0 13px;padding-top:9px;color:#1f405b}
+h3{font-size:18px;line-height:1.3;color:#204D69;margin:28px 0 12px;padding:0 0 8px;border-bottom:1px solid #D9E5EC;font-weight:750}
+p{margin:13px 0}p em{font-size:14px;color:#697885}strong{font-weight:740}
+ul{padding-left:22px}li{margin:9px 0}
+blockquote{border-left:4px solid var(--brand);background:#fcf6f2;padding:14px 19px;margin:22px 0;font-weight:520}
+figure{margin:25px -10px 23px;padding:12px 14px 13px;background:#fff;border:1px solid var(--line);border-radius:9px}
+figure img{display:block;width:100%;height:auto;max-height:500px;object-fit:contain}
+figure img[src$="codec_tradeoff.png"]{max-height:760px}
+figcaption{color:var(--ink-soft);font-size:12.5px;line-height:1.55;padding:8px 10px 0}
+.table-scroll{overflow-x:auto;margin:23px 0;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;white-space:nowrap;text-align:left;border-bottom:1px solid #e8edf0}
+th{background:#f3f6f8;position:sticky;top:0;font-weight:750;color:#254761}
+tbody tr:nth-child(even){background:#fafbfd}tbody tr:hover{background:#f6fafc}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#f0f3f5;border-radius:3px;padding:1px 5px}
+.toc{position:sticky;top:28px;align-self:start;padding:20px 3px}
+.toc-label{font-size:11px;font-weight:800;letter-spacing:.08em;color:#77838d;margin-bottom:12px}
+.toc a{display:block;padding:6px 0;color:#536470;font-size:13px;line-height:1.35}
+.footer{border-top:1px solid var(--line);padding-top:20px;margin-top:45px;color:#697780;font-size:12px}
+@media(max-width:1100px){.container{grid-template-columns:minmax(0,1fr)}.toc{display:none}.article{padding:27px 24px}.container{padding:20px 12px 60px}}
+@media(max-width:600px){.article{padding:23px 17px}h1.article-title{font-size:28px}h2{font-size:21px}body{font-size:15px}figure{margin:20px -5px;padding:7px}}
+
+/* Low-key article engagement, kept below the technical content. */
+.article-engagement{
+  display:flex;justify-content:flex-end;align-items:center;gap:22px;
+  padding:14px 1px 0;margin-top:12px;color:#7c8d99;font-size:12px;
+  font-variant-numeric:tabular-nums;line-height:1.2;
+}
+.article-engagement-views,
+.article-engagement-like{
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:6px;white-space:nowrap;min-width:34px;
+}
+.article-engagement-like{
+  appearance:none;border:0;background:transparent;color:inherit;
+  font:inherit;cursor:pointer;padding:6px;border-radius:6px;
+  transition:background .15s ease,color .15s ease;
+}
+.article-engagement-like:hover{background:#f0f3f6;color:#3b647c}
+.article-engagement-like:focus-visible{
+  outline:2px solid #5685a5;outline-offset:2px;
+}
+.article-engagement-like.is-liked{color:#ba6946}
+.article-engagement-like:disabled{cursor:wait;opacity:.65}
+.article-engagement svg{flex:none;display:block}
+@media(prefers-reduced-motion:reduce){
+  .article-engagement-like{transition:none}
+}
