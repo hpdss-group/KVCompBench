@@ -12,7 +12,7 @@ KVCompBench is an open benchmark for KV cache compression in LLM serving. It eva
 **Research blog:** [Lossless compression of scaled FP8 KV caches](https://hpdss-group.github.io/KVCompBench/blog/fp8-lossless-2026/)
 <!-- research-blog-link:end -->
 
-💻 **Code and results:** the [`KVCompBench-lossless`](https://github.com/hpdss-group/KVCompBench/tree/KVCompBench-lossless) branch
+💻 **Data, code and results:** the [`KVCompBench-lossless`](https://github.com/hpdss-group/KVCompBench/tree/KVCompBench-lossless) branch
 
 ## What's available
 
