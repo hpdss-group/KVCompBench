@@ -2,124 +2,92 @@
 
 **4 December 2026 · RTX 5090 · Qwen and DeepSeek exports**
 
-## Scaled FP8 records
+Lossless compression can reduce an FP8 KV cache further, but a useful configuration must save bytes without imposing unacceptable encoding and decoding costs. Three questions determine the choice: how much space the stored FP8 record saves, what reversible preprocessing adds to the same codec, and how much throughput that gain costs.
 
-The benchmark evaluates BF16 and scaled FP8 KV caches from Qwen and DeepSeek exports. FP8 measurements include quantized data and FP32 scales. Page geometry, frame boundaries and timing scopes are recorded separately for CPU-CPU, CPU-GPU and GPU-GPU execution routes.
+## Main findings
 
-FP8 records use the following identifiers:
+- Native Zstd-3 saves about 13–28% of stored bytes across the four scaled-FP8 exports. Native LZ4 and Snappy slightly expand all four.
+- Among 118 matched full-input CPU-GPU pairs, 41 improve compression. Only 4 also improve an equal-weight encoding/decoding rate proxy in the recorded timings; those observations are not controlled speedup estimates.
+- The largest preprocessing gains occur on the LC tuple codec with bitplanes. Even after those gains, its absolute ratios remain below native Zstd-3, and its recorded GPU decode rate falls to less than 1% of the native LC rate.
+
+## What is measured?
+
+FP8 records contain quantized data and FP32 scales. Byte-exact compression preserves that stored representation; the preceding BF16-to-FP8 quantization has a separate accuracy cost.
 
 - **Quantization origin:** `requantized_bf16`
 - **Storage format:** `data+fp32-scale-v1`
 
-Compression is lossless with respect to the stored quantized representation, including scales. BF16-to-FP8 quantization itself is not lossless; its error metrics remain separate.
-
-## Page geometry and measurement contract
-
-| Dataset | Tokens/page | Block bytes |
+| Model / format | Tokens per page | Configured block bytes |
 | --- | ---: | ---: |
-| common_deepseek_bf16 | 128 | 131072 |
-| common_deepseek_fp8_e4m3fn | 176 | 90816 |
-| common_deepseek_fp8_e5m2 | 176 | 90816 |
-| common_qwen_bf16 | 32 | 131072 |
-| common_qwen_fp8_e4m3fn | 43 | 90816 |
-| common_qwen_fp8_e5m2 | 43 | 90816 |
+| DeepSeek BF16 | 128 | 131072 |
+| DeepSeek FP8 E4M3FN / E5M2 | 176 | 90816 |
+| Qwen BF16 | 32 | 131072 |
+| Qwen FP8 E4M3FN / E5M2 | 43 | 90816 |
 
-Block bytes describe the configured page contract; tail pages may be shorter. Some codec rows cover different byte totals, so each row retains its own coverage. Ratios divide source-summary raw bytes by compressed bytes, including scales for FP8. Full serving metadata and transport costs are not inferred.
+Tail pages may be shorter than the configured block size. Compression ratio is original stored bytes divided by compressed bytes; FP8 original bytes include scales. Storage savings equal one minus the reciprocal of that ratio. Serving descriptors and transport overhead are outside this accounting.
 
-![Storage savings on scaled FP8](figures-current-20261204/scaled_fp8_savings.svg)
+## 1. How much space remains after FP8 quantization?
 
-*Figure 1. CPU-GPU raw baselines include quantized data and FP32 scales. Negative savings mean expansion. Ratios use the recorded page geometry and include FP32 scales.*
+![Native scaled-FP8 storage savings](figures-current-20261204/scaled_fp8_savings.svg)
 
-## Raw codec comparison: CPU encode, GPU decode
+*Figure 1. Complete source-component CPU-GPU baselines. All codecs use their recorded frame contracts; negative savings indicate expansion.*
 
-Only complete source-component rows are shown. Throughput uses the native **MiB/s** units. CPU encoding and GPU decoding describe recorded codec-call timing; GPU timing uses CUDA events. Component times are summed, not measured as an end-to-end KV retrieval operation.
+| Model / format | Native Zstd-3 ratio | Storage saved | CPU encode MiB/s | GPU decode MiB/s |
+| --- | ---: | ---: | ---: | ---: |
+| Qwen E4M3FN | 1.1550× | 13.42% | 478.2 | 74,190.8 |
+| Qwen E5M2 | 1.3245× | 24.50% | 511.1 | 73,186.1 |
+| DeepSeek E4M3FN | 1.1920× | 16.10% | 493.3 | 27,664.6 |
+| DeepSeek E5M2 | 1.3921× | 28.17% | 503.3 | 26,839.3 |
 
-| Dataset | Codec | Ratio | Saved | Encode MiB/s | Decode MiB/s |
-| --- | --- | ---: | ---: | ---: | ---: |
-| common_deepseek_bf16 | lz4 | 1.0012× | 0.12% | 2,221.9 | 135,722.6 |
-| common_deepseek_bf16 | snappy | 0.9998× | -0.02% | 2,602.7 | 224,634.4 |
-| common_deepseek_bf16 | zstd:1 | 1.2824× | 22.02% | 720.7 | 42,560.6 |
-| common_deepseek_bf16 | zstd:3 | 1.2832× | 22.07% | 526.1 | 38,915.6 |
-| common_deepseek_bf16 | zstd:9 | 1.2833× | 22.08% | 135.6 | 34,698.7 |
-| common_deepseek_fp8_e4m3fn | lz4 | 0.9964× | -0.36% | 2,319.4 | 94,161.2 |
-| common_deepseek_fp8_e4m3fn | snappy | 0.9995× | -0.05% | 2,229.1 | 202,663.7 |
-| common_deepseek_fp8_e4m3fn | zstd:1 | 1.1915× | 16.07% | 546.8 | 27,284.4 |
-| common_deepseek_fp8_e4m3fn | zstd:3 | 1.1920× | 16.10% | 493.3 | 27,664.6 |
-| common_deepseek_fp8_e4m3fn | zstd:9 | 1.1925× | 16.14% | 387.4 | 27,048.6 |
-| common_deepseek_fp8_e5m2 | lz4 | 0.9970× | -0.30% | 2,147.6 | 90,791.6 |
-| common_deepseek_fp8_e5m2 | snappy | 0.9995× | -0.05% | 2,196.3 | 191,168.7 |
-| common_deepseek_fp8_e5m2 | zstd:1 | 1.3910× | 28.11% | 573.5 | 27,276.0 |
-| common_deepseek_fp8_e5m2 | zstd:3 | 1.3921× | 28.17% | 503.3 | 26,839.3 |
-| common_deepseek_fp8_e5m2 | zstd:9 | 1.3923× | 28.18% | 102.2 | 24,587.2 |
-| common_qwen_bf16 | lz4 | 0.9970× | -0.30% | 2,837.4 | 210,078.8 |
-| common_qwen_bf16 | snappy | 0.9998× | -0.02% | 2,437.6 | 413,556.3 |
-| common_qwen_bf16 | zstd:1 | 1.2439× | 19.61% | 534.2 | 65,282.1 |
-| common_qwen_bf16 | zstd:3 | 1.2440× | 19.61% | 516.0 | 62,751.5 |
-| common_qwen_bf16 | zstd:9 | 1.2443× | 19.64% | 250.1 | 47,732.1 |
-| common_qwen_fp8_e4m3fn | lz4 | 0.9978× | -0.22% | 1,530.5 | 204,519.0 |
-| common_qwen_fp8_e4m3fn | snappy | 0.9996× | -0.04% | 1,065.9 | 330,707.0 |
-| common_qwen_fp8_e4m3fn | zstd:1 | 1.1548× | 13.41% | 539.9 | 74,241.6 |
-| common_qwen_fp8_e4m3fn | zstd:3 | 1.1550× | 13.42% | 478.2 | 74,190.8 |
-| common_qwen_fp8_e4m3fn | zstd:9 | 1.1553× | 13.44% | 345.0 | 61,576.4 |
-| common_qwen_fp8_e5m2 | lz4 | 0.9978× | -0.22% | 2,206.0 | 191,925.6 |
-| common_qwen_fp8_e5m2 | snappy | 0.9996× | -0.04% | 2,151.1 | 340,329.5 |
-| common_qwen_fp8_e5m2 | zstd:1 | 1.3242× | 24.48% | 521.1 | 74,402.6 |
-| common_qwen_fp8_e5m2 | zstd:3 | 1.3245× | 24.50% | 511.1 | 73,186.1 |
-| common_qwen_fp8_e5m2 | zstd:9 | 1.3315× | 24.90% | 156.8 | 54,462.8 |
+E5M2 is more compressible than E4M3FN in both exports. This is an observation about these stored representations, not evidence that one format provides a better accuracy–storage tradeoff. That decision also requires quantization-error and serving-quality evaluation.
 
-LZ4 and Snappy slightly expand all four scaled-FP8 exports, despite fast GPU decoding. Negative savings indicate expansion. Zstd-3 compresses each export, but the best choice depends on encoding cost, decoding cost and storage savings.
+LZ4 and Snappy provide high codec decode rates but do not reduce storage here. Zstd levels 1 and 3 have very similar ratios. Raising the level to 9 adds little space reduction on most sources while changing encoding and decoding rates. Compression ratio alone therefore provides an incomplete basis for selecting a level.
 
-Zstd-3 achieves compression ratios of about 1.155× on Qwen E4M3FN, 1.324× on Qwen E5M2, 1.192× on DeepSeek E4M3FN and 1.392× on DeepSeek E5M2. These correspond to storage savings of approximately 13.4%, 24.5%, 16.1% and 28.2%, respectively.
+## 2. What does preprocessing add to the same codec?
 
-![Compression ratio versus encoding and decoding throughput](figures-current-20261204/scaled_fp8_tradeoff.svg)
+A paired comparison keeps the dataset, CPU-GPU execution route, codec and total original byte count fixed. The transformed side must be a verified full-input result measured in its recorded AutoSelection round; sampled cells and missing full measurements are excluded. The raw ratio recorded in each transformed cell is checked against the corresponding native baseline. Matching byte totals alone does not establish identical per-frame work or scheduling.
 
-*Figure 2. Circles show CPU encoding and triangles show GPU decoding for the same codec. Throughput is converted from MiB/s to GiB/s by dividing by 1024. The logarithmic x-axis spans both rates; lines pair results and do not represent a performance model.*
+Additional savings are reported as percentage points of original stored bytes: `100 × (1/native_ratio − 1/transformed_ratio)`. This differs from percentage growth in the compression ratio.
 
-## Reversible transforms and AutoSelection
+![Paired storage and recorded codec-rate changes](figures-current-20261204/scaled_fp8_tradeoff.svg)
 
-Stage A samples candidate codec/transform pairs; later stages measure selected full inputs. A completed round does not imply exhaustive full-input coverage. Historical full records are prediction priors, not current measurements.
+*Figure 2. Each point is a measured transform/codec pair compared with that codec’s native baseline. Positive vertical values save more space. Horizontal values above one improve the recorded equal-weight codec-rate proxy. Missing full candidates are excluded, not scored as failures.*
 
-The following table ranks available **current-round full cells by compression ratio** within each dataset/route. It is not a serving recommendation or a claim of optimality over unmeasured candidates. Encode/decode retain AutoSelection MiB/s units and its transform pipeline timing.
+The largest additional savings within each source’s measured subset all use bitplanes with `lc-tupl4-rre-clog-cpu-gpu`:
 
-| Dataset | Route | Transform | Codec | Full ratio | Encode MiB/s | Decode MiB/s | Full cells |
-| --- | --- | --- | --- | ---: | ---: | ---: | ---: |
-| common_deepseek_bf16 | CPU-CPU | channel | zipnn | 1.4948× | 116.1 | 131.0 | 40 |
-| common_qwen_bf16 | CPU-CPU | channel | zipnn | 1.4445× | 125.6 | 142.4 | 40 |
-| common_deepseek_bf16 | CPU-GPU | channel-bitplanes | zlib | 1.4158× | 19.0 | 82.3 | 26 |
-| common_qwen_bf16 | CPU-GPU | channel-bytesplit | zlib | 1.4197× | 11.3 | 333.2 | 47 |
-| common_deepseek_bf16 | GPU-GPU | channel-xor-bitplanes | nvcomp-deflate | 1.3327× | 72.9 | 75.6 | 36 |
-| common_qwen_bf16 | GPU-GPU | channel-bytesplit | nvcomp-zstd | 1.3604× | 620.1 | 325.0 | 41 |
-| common_deepseek_fp8_e4m3fn | CPU-CPU | channel | zlib | 1.2004× | 26.5 | 117.9 | 67 |
-| common_deepseek_fp8_e5m2 | CPU-CPU | channel | lzma | 1.4542× | 5.2 | 16.5 | 55 |
-| common_qwen_fp8_e4m3fn | CPU-CPU | channel | lzma | 1.2315× | 5.5 | 14.6 | 48 |
-| common_qwen_fp8_e5m2 | CPU-CPU | channel | lzma | 1.4311× | 5.1 | 16.2 | 45 |
-| common_deepseek_fp8_e4m3fn | CPU-GPU | channel | zlib | 1.2004× | 26.3 | 1,370.4 | 34 |
-| common_deepseek_fp8_e5m2 | CPU-GPU | channel | zstd:9 | 1.3930× | 61.5 | 1,560.4 | 28 |
-| common_qwen_fp8_e4m3fn | CPU-GPU | bytesplit | zlib | 1.1941× | 28.4 | 3,218.8 | 27 |
-| common_qwen_fp8_e5m2 | CPU-GPU | bytesplit | zlib | 1.3658× | 19.3 | 3,408.7 | 29 |
-| common_deepseek_fp8_e4m3fn | GPU-GPU | channel | nvcomp-deflate | 1.2024× | 572.2 | 1,506.0 | 46 |
-| common_deepseek_fp8_e5m2 | GPU-GPU | channel | nvcomp-deflate | 1.4068× | 576.9 | 1,517.4 | 46 |
-| common_qwen_fp8_e4m3fn | GPU-GPU | bytesplit | nvcomp-deflate | 1.1743× | 1,850.3 | 3,930.4 | 43 |
-| common_qwen_fp8_e5m2 | GPU-GPU | bytesplit | nvcomp-deflate | 1.3599× | 1,495.3 | 3,814.1 | 41 |
+| Model / format | Native LC ratio | Bitplanes + LC ratio | Additional savings, pp | Native Zstd-3 ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Qwen E4M3FN | 1.0036× | 1.0761× | 6.71 | 1.1550× |
+| Qwen E5M2 | 1.0025× | 1.2064× | 16.86 | 1.3245× |
+| DeepSeek E4M3FN | 0.9997× | 1.0652× | 6.15 | 1.1920× |
+| DeepSeek E5M2 | 0.9997× | 1.1870× | 15.79 | 1.3921× |
 
-The snapshot includes 4,964 current-round small cells and 739 current-round full cells across 18 dataset/route tables. Cells are not independent requests or reruns.
+The distinction between relative improvement and absolute performance matters. A transform can markedly improve a weak native codec without beating a stronger native codec. All four transformed LC ratios above remain below native Zstd-3. These candidates are therefore evidence of a transform effect on compression, not evidence that they are the best storage configurations.
 
-The effect of reversible preprocessing depends on model, format, codec and execution route. To isolate a transform benefit, compare matched codecs, page contracts and timing scopes; comparing different codecs confounds the effect.
+## 3. Is the extra compression worth the timing cost?
 
-![Best measured full-input AutoSelection ratios by route](figures-current-20261204/scaled_fp8_autoselection.svg)
+![Timing cost of the largest matched storage gains](figures-current-20261204/scaled_fp8_autoselection.svg)
 
-*Figure 3. Each bar is the highest compression ratio among available current-round full measurements. Bars can use different codecs and transforms; this is neither an exhaustive search nor a speed ranking.*
+*Figure 3. Recorded transform-pipeline encode and decode rates divided by the corresponding native LC rates. A value of one means equal recorded throughput. The same candidates appear in the preceding table.*
 
-## Omissions and limitations
+For these four candidates, recorded CPU encoding falls to roughly 17–20% of the native LC rate, while GPU decoding falls below 1%. The large extra storage gains therefore come with a substantial recorded cost. They do not justify a general recommendation to enable bitplanes.
 
-The [238 omission entries](omissions.json) are preserved alongside the article. LC Search page-contract mismatches and unsupported routes are missing measurements, not zero performance. Completed rounds may contain these gaps.
+For a compact comparison, Figure 2 uses the harmonic mean `2 / (1/encode + 1/decode)`: a hypothetical workload that encodes and decodes the same uncompressed byte volume once each. It is a codec-rate proxy, not measured request throughput. Different encode/decode frequencies require different weights.
 
-- The available exports do not establish generalization across independent production requests.
-- GPU codec throughput excludes the complete storage/transfer/serving pipeline. These codec measurements do not establish end-to-end H2D, RDMA, GDS or LMCache serving performance.
-- AutoSelection full results cover selected candidates. Small samples and partial configuration aggregates are not exhaustive full-input comparisons.
+Native codec-call timings and transformed pipeline timings come from separate runs. The transformed pipeline includes preprocessing and inverse-transform work; raw GPU codec-call timing does not. Scheduling, batching and runtime conditions can also differ. Consequently, the timing ratios describe the recorded configurations and cannot isolate the transform’s causal overhead. In particular, the few upper-right points require matched reruns before making a speedup claim.
 
-## Evidence and reproducibility
+## Choosing a configuration
 
-The chart inputs and Matplotlib script are included in `figures-current-20261204/`. Raw source measurements and AutoSelection tables are tracked under `benchmark/output/raw/full/` and `benchmark/output/auto/`; the charts use the 4 December 2026 snapshot.
+Start with a native codec that reduces the stored bytes. Then compare preprocessing against that same codec, inspecting absolute ratio, additional saved bytes, CPU cost and GPU cost separately. A configuration that improves only a weak baseline should also be compared with stronger native alternatives.
 
-Current reports: [AutoSelection](../../benchmark/output/index.html) and [raw codecs](../../benchmark/output/heatmap.html).
+For the tested exports, native Zstd is a useful reference point. Preprocessing deserves consideration where its incremental storage benefit meets a concrete storage or bandwidth budget and its full pipeline cost is acceptable. No universally optimal configuration follows from these measurements.
+
+## Coverage, limitations and reproducibility
+
+The pair analysis covers four scaled-FP8 sources on the CPU-GPU route. It does not rank BF16, CPU-CPU or GPU-GPU configurations. AutoSelection adaptively selects full candidates, so the measured subset is not exhaustive and counts are not independent request samples. Unsupported routes and page-contract mismatches remain explicit [omissions](omissions.json).
+
+These exports do not establish cross-request generalization. Codec rates exclude the complete storage, transfer and serving pipeline; they do not establish LMCache, GDS or RDMA end-to-end speedups. An independent-request evaluation and controlled paired timing runs are needed to validate deployment choices.
+
+The accompanying `analysis.json` contains all paired values, selected examples and source SHA-256 hashes. `plot.py` regenerates the three figures with NumPy and Matplotlib. Source tables are tracked under `benchmark/output/raw/full/` and `benchmark/output/auto/full/run/`.
+
+AutoSelection and the raw-codec evaluation code are open source at [KVCompBench](https://github.com/hpdss-group/KVCompBench).

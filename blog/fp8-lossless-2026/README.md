@@ -1,5 +1,5 @@
 # Scaled-FP8 lossless compression study
 
-Updated 4 December 2026. Read [the article](article.md) or open [the HTML edition](index.html).
+Read [the article](article.md) or [HTML edition](index.html). The study compares native codecs, same-codec full-input preprocessing pairs and recorded timing costs.
 
-The three SVG figures and their inputs are in `figures-current-20261204/`. Run `python plot.py` from that directory with NumPy and Matplotlib installed to regenerate the figures. Original benchmark results remain under `benchmark/output/`.
+Figure inputs, all 118 matched pairs and source SHA-256 hashes are in `figures-current-20261204/analysis.json`. Run `python plot.py` in that directory with NumPy and Matplotlib installed to regenerate the figures.
