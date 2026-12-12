@@ -24,6 +24,17 @@ The lossless release lives on the `KVCompBench-lossless` branch and already cont
 - **Configuration selection** — an adaptive preprocessing search (AutoSelection) with Pareto-frontier and knee-point analysis, published as an interactive report.
 - **Current reports** — raw benchmark and combined BF16/FP8 AutoSelection reports are generated from `benchmark/output/` and published on the interactive website.
 
+## Results viewer
+
+The interactive report provides two entry points:
+
+- **Published experiments** lists results published under `show/`. **Open report** opens the selected result. **Use in Local results** copies only that report, unchanged, into the local collection and does not combine it with other published results.
+- **Local results** accepts one or more `results.json` files through the file picker or drag and drop. Files remain in the browser and are never uploaded.
+
+Use the report checkboxes and **Merge selected** to compare selected results. One selected report opens unchanged; two or more are merged while retaining source labels for each input. **Select all** and **Clear selection** control the comparison set. This selection is independent of **Use in Local results**.
+
+Local results are session-only. **Clear** removes them, and refreshing the page also clears all imported and copied reports.
+
 ## Quick start
 
 See the [branch README](https://github.com/hpdss-group/KVCompBench/blob/KVCompBench-lossless/README.md) for full installation and usage documentation. In short:
