@@ -172,7 +172,22 @@ const el=id=>document.getElementById(id);
 const escapeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PALETTE=['#2563eb','#0f766e','#ea580c','#7c3aed','#0891b2','#16a34a','#111827','#e11d48','#ca8a04','#4f46e5','#c2410c','#65a30d','#db2777','#0369a1','#9333ea','#475569','#0d9488','#b45309','#be123c','#1d4ed8'];
 const codecIndex=new Map([...new Set(report.groups.flatMap(g=>g.points.map(p=>p.codec)))].sort().map((c,i)=>[c,i]));
-const colorFor=codec=>PALETTE[(codecIndex.get(codec)||0)%PALETTE.length];
+const colorFor=codec=>PALETTE[[...codec].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261)%PALETTE.length];
+function routeCodecs(route){
+ return [...new Set(report.groups.filter(g=>g.route===route).flatMap(g=>[...g.points,...(g.failures||[]),...(g.conflicts||[])].map(p=>p.codec)))];
+}
+function measuredCell(group,codec,config,scope){
+ if(!group)return null;
+ const match=p=>p.codec===codec&&p.config===config&&p.scope===scope;
+ const point=group.points.find(match);
+ if(point)return point;
+ const conflict=group.conflicts?.find(match);
+ if(conflict)return {status:'Conflict',error:conflict.variants.map(p=>p.sources.join(', ')+' · CR '+p.cr+' · Enc '+p.enc+' · Dec '+p.dec).join('\n')};
+ const failed=group.failures?.find(match);
+ if(failed)return {status:'Failed',error:failed.error};
+ const reason=config==='native'?report.native_omissions?.[group.dataset+'::'+codec]:group.omissions?.[[group.dataset,codec,group.route].join('/')];
+ return reason?{status:/unsupported|not supported|不受支持/i.test(reason)?'Unsupported':'Failed',error:reason}:null;
+}
 const DEVICE_SUFFIX=/-(cpu-gpu|gpu|cpu)$/;
 function codecStem(name){if(/^loomkv(?:-|$)/i.test(name))return 'loomkv';return String(name).replace(/-repro-[a-z0-9]+$/i,'').replace(DEVICE_SUFFIX,'');}
 function prettyStem(stem){
@@ -186,12 +201,12 @@ function prettyStem(stem){
  return stem;
 }
 function variantMark(name){if(/^loomkv(?:-|$)/i.test(name))return '';if(/-cpu-gpu$/.test(name))return '·double-';if(/-gpu$/.test(name))return '·G';if(/-cpu$/.test(name))return '·C';return '';}
-function codecLabel(name,peers){const stem=prettyStem(codecStem(name));if(!peers)return stem;const group=peers.filter(n=>prettyStem(codecStem(n))===stem);if(group.length<2)return stem;const mark=variantMark(name);return mark?stem+mark:stem;}
+function codecLabel(name,peers){if(name.includes(" ["))return name;const stem=prettyStem(codecStem(name));if(!peers)return stem;const group=peers.filter(n=>prettyStem(codecStem(n))===stem);if(group.length<2)return stem;const mark=variantMark(name);return mark?stem+mark:stem;}
 const options=(id,values)=>{el(id).replaceChildren(...values.map(value=>new Option(value,value)));};
 function humanBytes(value){const n=Number(value)||0;if(n>=1073741824)return (n/1073741824).toFixed(2)+' GiB';if(n>=1048576)return (n/1048576).toFixed(1)+' MiB';if(n>=1024)return (n/1024).toFixed(1)+' KiB';return n+' B';}
 function datasetLabel(name){
  const meta=DATASETS.get(name);
- if(meta)return (meta.comparison_source?meta.comparison_source+' · ':'')+(meta.input_collection?.name ? meta.input_collection.name+' / '+meta.input_collection.file.split('/').pop() : (meta.display_name||meta.model||name))+' · '+meta.dtype_label+' · '+(meta.layout==='raw_bundle'?humanBytes(meta.block_bytes)+'/page':(meta.page_tokens||meta.page_tokens_config||'?')+' tok/'+humanBytes(meta.block_bytes));
+ if(meta)return (meta.comparison_source?meta.comparison_source+' · ':'')+(meta.input_collection?.name ? meta.input_collection.name+' / '+(meta.input_collection.file||meta.input_file||meta.original_id||name).split('/').pop() : (meta.display_name||meta.model||meta.original_id||name))+' · '+meta.dtype_label+' · '+(meta.layout==='raw_bundle'?humanBytes(meta.block_bytes)+'/page':(meta.page_tokens||meta.page_tokens_config||'?')+' tok/'+humanBytes(meta.block_bytes));
  return String(name);
 }
 function rowLabel(row){return codecIndex.has(row)?codecLabel(row,[...codecIndex.keys()]):datasetLabel(row);}
@@ -266,6 +281,7 @@ function renderTable(id,rows,columns,lookup,metric,gain,corner,heatmap=false){
   const tr=body.insertRow(),th=document.createElement('th');th.textContent=rowLabel(row);th.title=row;tr.appendChild(th);
   cols.forEach(col=>{
    const td=tr.insertCell(),point=lookup(row,col.key);
+   if(point&&!point.status&&gain&&!Number.isFinite(point.gain)){td.textContent='No baseline';td.className='empty';return;}
    if(!point||point.status){td.textContent=point?point.status:'Unmeasured';td.className='empty';td.title=(col.title||col.key)+' / '+row+'\n'+(point&&point.error||'This combination has not been measured');return;}
    const value=gain?(point.gain-1)*100:point[metric];
    if(heatmap){
@@ -275,7 +291,7 @@ function renderTable(id,rows,columns,lookup,metric,gain,corner,heatmap=false){
     td.style.background=measurementColor(t,gain);td.style.color=contrast>.58?'#fff':'#0f172a';
    }
    td.textContent=gain?(value>=0?'+':'')+value.toFixed(1)+'%':value.toFixed(metric==='cr'?2:3);
-   td.title=(point.codec||col.title||col.key)+' / '+row+' / '+(point.route||el('route').value)+'\nCompression ratio '+point.cr.toFixed(5)+'\nEncode '+point.enc.toFixed(4)+' GB/s\nDecode '+point.dec.toFixed(4)+' GB/s\nWeighted throughput '+point.tp.toFixed(4)+' GB/s\n'+(point.scope==='small'?'Sample':'Full input');
+   td.title=(point.sources?point.sources.join(', ')+' '+(point.version||'')+'\n':'')+(point.codec||col.title||col.key)+' / '+row+' / '+(point.route||el('route').value)+'\nCompression ratio '+point.cr.toFixed(5)+'\nEncode '+point.enc.toFixed(4)+' GB/s\nDecode '+point.dec.toFixed(4)+' GB/s\nWeighted throughput '+point.tp.toFixed(4)+' GB/s\n'+(point.scope==='small'?'Sample':'Full input');
   });
  });
 }
@@ -283,13 +299,13 @@ function renderNativeTables(){
  const root=el('native-table');root.replaceChildren();
  const paths=[...new Set(report.groups.map(g=>g.route))].filter(route=>route.split('-').pop()===el('native-decoder').value);
  paths.forEach((route,index)=>{
-  const groups=report.groups.filter(g=>g.route===route&&g.points.some(p=>p.config==='native'));
+  const groups=report.groups.filter(g=>g.route===route&&(report.sources||g.points.some(p=>p.config==='native')));
   if(!groups.length)return;
   const heading=document.createElement('h3');heading.textContent=route;root.appendChild(heading);
   const holder=document.createElement('div');holder.id='native-path-'+index;holder.className='result-table fixed';root.appendChild(holder);
   const gpu=el('native-decoder').value==='GPU';
-  const codecs=[...new Set(groups.flatMap(g=>g.points.filter(p=>p.config==='native').map(p=>p.codec)))].sort((a,b)=>(gpu&&/tupl4/i.test(a))-(gpu&&/tupl4/i.test(b))||a.localeCompare(b));
-  renderTable(holder.id,groups.map(g=>g.dataset),codecs.map(codec=>({key:codec,label:codecLabel(codec,codecs),title:codec})),(dataset,codec)=>{const point=groups.find(g=>g.dataset===dataset).points.find(p=>p.config==='native'&&p.codec===codec);return point?{...point,route}:null;},el('native-metric').value,false,undefined,true);
+  const codecs=routeCodecs(route).sort((a,b)=>(gpu&&/tupl4/i.test(a))-(gpu&&/tupl4/i.test(b))||a.localeCompare(b));
+  renderTable(holder.id,groups.map(g=>g.dataset),codecs.map(codec=>({key:codec,label:codecLabel(codec,codecs),title:codec})),(dataset,codec)=>{const point=measuredCell(groups.find(g=>g.dataset===dataset),codec,'native','full');return point?{...point,route}:null;},el('native-metric').value,false,undefined,true);
  });
 }
 function chooseKnee(points){if(!points.length)return null;let best=-Infinity;const front=points.slice().sort((a,b)=>b.tp-a.tp||b.cr-a.cr).filter(p=>{if(p.cr>best){best=p.cr;return true;}return false;});if(front.length<3)return front[0];const lo=front[front.length-1],hi=front[0],dx=hi.tp-lo.tp,dy=lo.cr-hi.cr;if(!dx||!dy)return front[0];return front.reduce((a,b)=>((b.tp-lo.tp)/dx+(b.cr-hi.cr)/dy)>((a.tp-lo.tp)/dx+(a.cr-hi.cr)/dy)?b:a);}
@@ -297,7 +313,7 @@ function clipCell(text,title){const cell=document.createElement('td');cell.textC
 function renderFullValidation(root,codecs,points,all,group){
  root.replaceChildren();const untested=[];
  codecs.forEach(codec=>{
-  const values=points.filter(p=>p.codec===codec).sort((a,b)=>b.gain-a.gain||b.tp-a.tp);
+  const values=points.filter(p=>p.codec===codec).sort((a,b)=>b.cr-a.cr||b.tp-a.tp);
   if(!values.length){untested.push(codec);return;}
   const native=all.find(p=>p.codec===codec&&p.config==='native'),candidates=native?[native,...values]:values,knee=chooseKnee(candidates);
   const front=new Set(candidates.filter(p=>!candidates.some(q=>q.cr>=p.cr&&q.tp>=p.tp&&(q.cr>p.cr||q.tp>p.tp))));
@@ -305,23 +321,21 @@ function renderFullValidation(root,codecs,points,all,group){
   if(knee&&knee.config==='native'){const note=document.createElement('p');note.className='hint';note.textContent='The native configuration is the frontier knee for this codec.';root.appendChild(note);}
   const table=document.createElement('table');table.className='sheet';root.appendChild(table);const head=table.createTHead().insertRow();['Measured configuration','Notes','Compression ratio','relative to raw','Encode GB/s','Decode GB/s','Weighted GB/s'].forEach(text=>{const th=document.createElement('th');th.textContent=text;head.appendChild(th);});
   const body=table.createTBody();values.forEach((point,index)=>{const row=body.insertRow();const labels=[];if(index===0)labels.push('BestCompression ratio');if(front.has(point))labels.push('frontier');if(point===knee)labels.push('Knee point');const gain=(point.gain-1)*100;
-   [point.config,labels.join(' · ')||'—',point.cr.toFixed(3),(gain>=0?'+':'')+gain.toFixed(1)+'%',point.enc.toFixed(3),point.dec.toFixed(3),point.tp.toFixed(3)].forEach((text,i)=>{const cell=row.insertCell();cell.textContent=text;cell.title=text;if(i===3){cell.style.background=gain>0?'#ecfdf5':gain<0?'#fff1f2':'#f8fafc';cell.style.color=gain>0?'#047857':gain<0?'#be123c':'#64748b';}if(i===1)cell.style.fontWeight='600';});});
+   [point.config,labels.join(' · ')||'—',point.cr.toFixed(3),Number.isFinite(gain)?(gain>=0?'+':'')+gain.toFixed(1)+'%':'No baseline',point.enc.toFixed(3),point.dec.toFixed(3),point.tp.toFixed(3)].forEach((text,i)=>{const cell=row.insertCell();cell.textContent=text;cell.title=text;if(i===3){cell.style.background=gain>0?'#ecfdf5':gain<0?'#fff1f2':'#f8fafc';cell.style.color=gain>0?'#047857':gain<0?'#be123c':'#64748b';}if(i===1)cell.style.fontWeight='600';});});
  });
+ const conflicts=(group?.conflicts||[]).filter(p=>p.scope==='full'&&p.config!=='native');
  const failed=(group&&group.failures||[]).filter(p=>p.scope==='full');
- for(const [title,items] of [['Failed full-input measurements',failed.map(p=>p.codec+' / '+p.config+'：'+p.error)],['No successful full-input validation',untested]]){if(!items.length)continue;const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=title+'（'+items.length+'）';details.appendChild(summary);const list=document.createElement('ul');items.forEach(text=>{const li=document.createElement('li');li.textContent=text;list.appendChild(li);});details.appendChild(list);root.appendChild(details);}
+ for(const [title,items] of [['Conflict',conflicts.map(p=>p.codec+' / '+p.config+' · '+measuredCell(group,p.codec,p.config,p.scope).error)],['Failed full-input measurements',failed.map(p=>p.codec+' / '+p.config+'：'+p.error)],['No successful full-input validation',untested]]){if(!items.length)continue;const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=title+'（'+items.length+'）';details.appendChild(summary);const list=document.createElement('ul');items.forEach(text=>{const li=document.createElement('li');li.textContent=text;list.appendChild(li);});details.appendChild(list);root.appendChild(details);}
  if(!points.length){const note=document.createElement('p');note.className='hint';note.textContent='No verified full-input preprocessing measurements for this selection.';root.appendChild(note);}
 }
 function renderPrepHeat(){
  const group=report.groups.find(g=>g.dataset===el('dataset').value&&g.route===el('route').value);
- const all=group?group.points:[],points=all.filter(p=>p.config!=='native'),codecs=[...new Set(all.map(p=>p.codec))],node=el('prep-heat');
- if(!points.length||!codecs.length){node.replaceChildren();const note=document.createElement('p');note.className='hint';note.textContent='No preprocessing measurements for this dataset and execution path.';node.appendChild(note);return;}
+ const all=group?group.points:[],points=all.filter(p=>p.config!=='native'),codecs=routeCodecs(el('route').value),node=el('prep-heat');
+ if(!report.configs.length||!codecs.length){node.replaceChildren();const note=document.createElement('p');note.className='hint';note.textContent='No preprocessing measurements for this dataset and execution path.';node.appendChild(note);return;}
  function cell(row,codec){
-  const point=points.find(p=>p.config===row&&p.codec===codec&&p.scope==='full')||points.find(p=>p.config===row&&p.codec===codec&&p.scope==='small');
-  if(point)return point;
-  const fail=(group&&group.failures||[]).find(p=>p.config===row&&p.codec===codec);
-  if(fail)return {status:'Failed',error:fail.error};
-  const omitted=Object.entries(group&&group.omissions||{}).find(([key,reason])=>reason!=='CPU-only local runner'&&key.split('/')[1]===codec);
-  return omitted?{status:'Unsupported',error:omitted[1]}:null;
+  const full=measuredCell(group,codec,row,'full');
+  if(full&&!full.status||full?.status==='Conflict')return full;
+  return measuredCell(group,codec,row,'small')||full;
  }
  const measured=item=>item&&!item.status&&Math.abs((item.gain-1)*100)>0.05;
  const configs=report.configs.slice().sort((a,b)=>codecs.reduce((n,codec)=>n+(measured(cell(b,codec))?1:0),0)-codecs.reduce((n,codec)=>n+(measured(cell(a,codec))?1:0),0)||a.localeCompare(b));
@@ -331,20 +345,20 @@ function renderPrepHeat(){
 function renderPreprocessingTables(){
  if(RAW_ONLY)return;
  const group=report.groups.find(g=>g.dataset===el('dataset').value&&g.route===el('route').value);
- const all=group?group.points:[],points=all.filter(p=>p.config!=='native'),codecs=[...new Set(all.map(p=>p.codec))].sort(),view=el('auto-view').value;
+ const all=group?group.points:[],points=all.filter(p=>p.config!=='native'),codecs=routeCodecs(el('route').value).sort(),view=el('auto-view').value;
  const metric=el('auto-metric').value,gain=metric==='gain';
- function lookup(row,codec,scope){const point=points.find(p=>p.config===row&&p.codec===codec&&p.scope===scope);if(point)return point;const fail=(group&&group.failures||[]).find(p=>p.config===row&&p.codec===codec&&p.scope===scope);if(fail)return {status:'Failed',error:fail.error};const omitted=Object.entries(group&&group.omissions||{}).find(([key,reason])=>reason!=='CPU-only local runner'&&key.split('/')[1]===codec);return omitted?{status:'Unsupported',error:omitted[1]}:null;}
+ function lookup(row,codec,scope){return measuredCell(group,codec,row,scope);}
  const summary=el('auto-summary');summary.replaceChildren();summary.hidden=view!=='summary';el('preprocessing-table').hidden=view==='summary';el('preprocessing-table').className=view==='small'?'result-table fixed':'result-table';el('auto-metric-label').hidden=view!=='small';
  const full=points.filter(p=>p.scope==='full');
  const notes={summary:'The summary shows the best measured ratio and knee point. Unmeasured configurations may perform better.',small:'Exploration uses sampled pages and does not establish final performance.',full:'Measured full-input configurations by codec, with frontier and knee points relative to the native baseline.'};
  el('auto-note').textContent=(notes[view]||'')+' Full-input coverage: '+full.length+' / '+(report.configs.length*codecs.length)+'；Unmeasured combinations may still offer improvements.';
  if(view==='summary'){
   const table=document.createElement('table');table.className='sheet';summary.appendChild(table);const head=table.createTHead().insertRow();['codec','Best ratio configuration','Compression ratio / relative to raw','Encode / Decode GB/s','Frontier knee configuration','Knee compression ratio / Weighted GB/s','Full-input coverage'].forEach(text=>{const th=document.createElement('th');th.textContent=text;head.appendChild(th);});
-  const body=table.createTBody();codecs.forEach(codec=>{const values=full.filter(p=>p.codec===codec),best=values.slice().sort((a,b)=>b.cr-a.cr||b.tp-a.tp)[0],native=all.find(p=>p.codec===codec&&p.config==='native'),knee=chooseKnee(native?[native,...values]:values);const row=body.insertRow();const cells=[codecLabel(codec,codecs),best?best.config:'No full-input measurements',best?best.cr.toFixed(3)+' / '+((best.gain-1)*100>=0?'+':'')+((best.gain-1)*100).toFixed(1)+'%':'—',best?best.enc.toFixed(3)+' / '+best.dec.toFixed(3):'—',knee?knee.config:'—',knee?knee.cr.toFixed(3)+' / '+knee.tp.toFixed(3):'—',values.length+' / '+report.configs.length];cells.forEach((text,i)=>{const cell=row.insertCell();cell.textContent=text;cell.title=i===0?codec:text;});});
+  const body=table.createTBody();codecs.forEach(codec=>{const values=full.filter(p=>p.codec===codec),best=values.slice().sort((a,b)=>b.cr-a.cr||b.tp-a.tp)[0],native=all.find(p=>p.codec===codec&&p.config==='native'),knee=chooseKnee(native?[native,...values]:values);const row=body.insertRow();const cells=[codecLabel(codec,codecs),best?best.config:'No full-input measurements',best?best.cr.toFixed(3)+' / '+(!Number.isFinite(best.gain)?'No baseline':((best.gain-1)*100>=0?'+':'')+((best.gain-1)*100).toFixed(1)+'%'):'—',best?best.enc.toFixed(3)+' / '+best.dec.toFixed(3):'—',knee?knee.config:'—',knee?knee.cr.toFixed(3)+' / '+knee.tp.toFixed(3):'—',values.length+' / '+report.configs.length];cells.forEach((text,i)=>{const cell=row.insertCell();cell.textContent=text;cell.title=i===0?codec:text;});});
  }else if(view==='full'){
   renderFullValidation(el('preprocessing-table'),codecs,full,all,group);
  }else{
-  const selected=codecs.filter(c=>(group&&group.base||[]).includes(c)||points.some(p=>p.codec===c&&p.scope==='small'));
+  const selected=codecs;
   const columns=selected.map(c=>({key:c,label:codecLabel(c,selected)+' · '+points.filter(p=>p.codec===c&&p.scope==='small').length+'/'+report.configs.length,title:c}));
   renderTable('preprocessing-table',report.configs,columns,(row,codec)=>lookup(row,codec,'small'),metric,gain,'Configuration',true);
  }
@@ -382,6 +396,9 @@ function showTip(event){
  const data=point.customdata;
  const tip=el('tip');
  const rows=[['Preprocessing',data.config==='native'?'Native':data.config],['Compression ratio',data.cr.toFixed(3)+'×'],['Weighted throughput',fmtRate(data.tp)],['Encode',fmtRate(data.enc)],['Decode',fmtRate(data.dec)]];
+ if(data.sources)rows.push(['Source',data.sources.join(', ')]);
+ if(data.version)rows.push(['Version',data.version]);
+ if(report.environmentWarning)rows.push(['Warning','Measurement environments differ']);
  if(data.measured_pages)rows.push(['Measured pages',String(data.measured_pages)]);
  if(data.measured_bytes)rows.push(['Measured bytes',humanBytes(data.measured_bytes)]);
  if(data.calibration_pages)rows.push(['Calibration pages',String(data.calibration_pages)+'（excluded from measurements）']);
@@ -407,7 +424,7 @@ function markDatasetRow(){
  document.querySelectorAll('#dataset-details > details').forEach(box=>{box.hidden=!JSON.parse(box.dataset.inputs).includes(current);if(box.hidden)box.open=false;});
 }
 function inputFileName(item){
- const value=item.input_collection?.file||item.input_file||item.display_name||item.id;
+ const value=item.input_collection?.file||item.input_file||item.display_name||item.original_id||item.id;
  return String(value).split('/').pop();
 }
 function renderDatasets(){
@@ -432,11 +449,18 @@ function renderDatasets(){
  });
  const details=el('dataset-details');details.replaceChildren();
  const collections=new Map();
- list.forEach(item=>{const key=item.comparison_source?item.comparison_source+' :: '+(item.input_collection?.directory??item.original_id??item.id):item.input_collection?.directory??item.id;if(!collections.has(key))collections.set(key,[]);collections.get(key).push(item);});
+ for(const d of list)if(d.origins){
+  for(const origin of d.origins){
+   const key=JSON.stringify([origin.comparison_source,origin.input_collection?.directory??origin.id]);
+   if(!collections.has(key))collections.set(key,[]);
+   collections.get(key).push({...origin,id:d.id});
+  }
+ }
+ if(!report.sources)list.forEach(item=>{const key=item.comparison_source?item.comparison_source+' :: '+(item.input_collection?.directory??item.original_id??item.id):item.input_collection?.directory??item.id;if(!collections.has(key))collections.set(key,[]);collections.get(key).push(item);});
  collections.forEach(items=>{
   const item=items[0],collection=item.input_collection||{};
   const box=document.createElement('details'),summary=document.createElement('summary');
-  box.id='collection-'+item.id;
+  box.id='collection-'+details.childElementCount;
   box.dataset.inputs=JSON.stringify(items.map(current=>current.id));
     box.className='collection';
     const title=document.createElement('span'),kicker=document.createElement('span');
@@ -458,6 +482,8 @@ function renderDatasets(){
       if(typeof content==='string'){const pre=document.createElement('pre');pre.textContent=content;shell.appendChild(pre);}else shell.appendChild(content);
       fold.append(heading,shell);body.appendChild(fold);
     };
+    const issues=report.sources?report.groups.filter(g=>items.some(d=>d.id===g.dataset)).flatMap(g=>[...(g.conflicts||[]),...(g.failures||[])].map(x=>({...x,dataset:g.dataset,route:g.route}))):[];
+    if(issues.length)addFold('Conflicts and failures',JSON.stringify(issues,null,2));
     addFold('Source README',collection.readme?.text||'Input directory does not contain README.md.');
     const environmentRecords=[];
     items.forEach(current=>{

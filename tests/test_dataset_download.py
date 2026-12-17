@@ -26,8 +26,9 @@ class DatasetDownload(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         self.body = b'byte-exact KV input\x00\xff' * 1024
-        self.item = dict(name='input.pt', path='data/input.pt', kind='tensor',
+        self.item = dict(name='input.pt', path='KVCompBench-input/input.pt', kind='tensor',
                          bytes=len(self.body), sha256=hashlib.sha256(self.body).hexdigest())
+        self.item['default'] = True
         self.release = dict(repo='test/data', revision='a' * 40, files=[self.item])
 
     def test_resume_download_and_verified_reuse_without_network(self):
@@ -86,11 +87,32 @@ class DatasetDownload(unittest.TestCase):
         with self.assertRaises(ValueError):
             data.selected_files(release, '../other')
 
-    def test_packaged_release_has_six_tensors_and_trusted_checksums(self):
+    def test_packaged_release_has_all_tensors_and_trusted_checksums(self):
         release = data.load_release()
-        self.assertEqual(sum(x['kind'] == 'tensor' for x in release['files']), 6)
+        self.assertEqual(sum(x['kind'] == 'tensor' for x in release['files']), 86)
         self.assertEqual(release['repo'], 'AF936/KVCompBench-KV')
         self.assertEqual(len(release['revision']), 40)
+
+    def test_paths_and_defaults(self):
+        release = data.load_release()
+        def tensors(path=None):
+            return [i for i in data.selected_files(release, hf_path=path) if i['kind'] == 'tensor']
+        self.assertEqual(sorted(i['name'] for i in tensors()),
+                         ['common_deepseek_bf16.pt', 'common_qwen_bf16.pt'])
+        self.assertEqual(len(tensors('KVCompBench-input')), 6)
+        root = 'SCNet-DCU-full-attention-KV-cache'
+        self.assertEqual(len(tensors(root)), 80)
+        model = root + '/Qwen3.8-27B'
+        self.assertEqual(len(tensors(model)), 20)
+        self.assertEqual(len(data.selected_files(release, hf_path=model)), 23)
+        for item in release['files']:
+            self.assertEqual(data.selected_files(release, hf_path=item['path']), [item])
+        for bad in ('', '..', '/absolute', model[:-1], model + '/../x'):
+            with self.assertRaises(ValueError):
+                tensors(bad)
+        self.assertEqual(len(data.selected_files(release, 'common_qwen_fp8_e4m3fn')), 4)
+        with self.assertRaises(SystemExit):
+            data.main(['list', '--datasets', 'x', '--hf-path', model])
 
     def test_offline_verify_returns_failure_for_modified_bytes(self):
         target = self.root / 'input.pt'

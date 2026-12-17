@@ -61,6 +61,88 @@ Use `--output benchmark/output/my-run` to isolate an experiment; the default is 
 
 The legacy `run`, `autoselect`, and `cli` entry points have been removed.
 
+## Public KV Cache Datasets
+
+**[Browse and download datasets on Hugging Face](https://huggingface.co/datasets/AF936/KVCompBench-KV/tree/main)**
+
+### Available Datasets
+
+| Property | [KVCompBench-input](https://huggingface.co/datasets/AF936/KVCompBench-KV/tree/main/KVCompBench-input) | [SCNet-DCU-full-attention-KV-cache](https://huggingface.co/datasets/AF936/KVCompBench-KV/tree/main/SCNet-DCU-full-attention-KV-cache) |
+|---|---|---|
+| Models | Qwen3-32B, DeepSeek-V4-Flash | Four Qwen3.8 configurations |
+| Sources | SQuAD | WildChat, LiveCodeBench, LongBench-v2 |
+| KV precision | BF16, scaled FP8 E4M3FN and E5M2 | BF16 |
+| Tensor files | 6 | 80 |
+| Total size | 4.38 GiB | 350.86 GiB |
+| Default download | Two BF16 tensors | None |
+
+### Quick Start
+
+From the KVCompBench repository root on the `KVCompBench-lossless` branch, download both BF16 tensors (2.16 GiB) and their documentation, license and manifest. Running a benchmark only reads local inputs.
+
+```bash
+python3 kvbench.py data download
+```
+
+### Browse Available Files
+
+Copy a repository-relative path from the listing. A directory selects its contents and accompanying metadata. A file selects only that file.
+
+```bash
+python3 kvbench.py data list
+python3 kvbench.py data list --hf-path KVCompBench-input
+python3 kvbench.py data list --hf-path SCNet-DCU-full-attention-KV-cache
+python3 kvbench.py data list --hf-path SCNet-DCU-full-attention-KV-cache/Qwen3.8-27B
+```
+
+### Download a Complete Dataset
+
+Choose one command. **The full SCNet-DCU collection requires 350.86 GiB.** To change the destination, append `--output /path/to/input`.
+
+```bash
+# Original BF16 and FP8 tensors (4.38 GiB)
+python3 kvbench.py data download --hf-path KVCompBench-input
+
+# All four SCNet-DCU configurations (350.86 GiB)
+python3 kvbench.py data download --hf-path SCNet-DCU-full-attention-KV-cache
+```
+
+### Download a Specific Model
+
+```bash
+# All 20 samples (82.75 GiB)
+python3 kvbench.py data download --hf-path SCNet-DCU-full-attention-KV-cache/Qwen3.8-27B
+```
+
+### Download a Single File
+
+```bash
+python3 kvbench.py data download --hf-path KVCompBench-input/common_qwen_bf16.pt
+python3 kvbench.py data download --hf-path KVCompBench-input/common_qwen_fp8_e4m3fn.pt
+# One SCNet-DCU sample (87 MiB)
+python3 kvbench.py data download --hf-path SCNet-DCU-full-attention-KV-cache/Qwen3.8-27B/Qwen3.8-27B-WildChat-4.8M-CHAT-01.pt
+```
+
+### Manual Download
+
+Open the [file browser](https://huggingface.co/datasets/AF936/KVCompBench-KV/tree/main), select a model or dataset and download the desired `.pt` files. Place them under `benchmark/input/`. For CLI verification, keep original tensors directly in that directory and preserve the full SCNet-DCU relative path. The CLI pins a specific revision, so files on the website may be newer.
+
+### Verify Downloaded Files
+
+Use the same selection and output directory as the download. Verification checks sizes and SHA-256 offline. Directory checks include metadata. Use a file path to check a manually downloaded tensor alone.
+
+```bash
+python3 kvbench.py data verify
+python3 kvbench.py data verify --hf-path KVCompBench-input
+python3 kvbench.py data verify --hf-path SCNet-DCU-full-attention-KV-cache/Qwen3.8-27B
+python3 kvbench.py data verify --hf-path KVCompBench-input/common_qwen_fp8_e4m3fn.pt
+```
+
+### Using Your Own Data
+
+Place your own inputs in `benchmark/input/<dataset-name>/`. Leave `[benchmark_datasets]` empty to discover supported files recursively, or list only the files you want to benchmark.
+
+
 ## Results viewer
 
 The static viewer provides two ways to load results:
@@ -92,7 +174,7 @@ Each result also preserves the input dataset name, source, dtype, shape, page ge
 - `tests/`: local regression tests; commit scope is defined in [PUSH.md](PUSH.md).
 - `history/`, `blog/`: historical experiment records and articles, not user input or default website content.
 
-The legacy catalog, profile, and public-data download tools remain available for compatibility but are not part of the default workflow. The current workflow accepts user-provided inputs.
+The legacy catalog and profile tools remain available for compatibility but are not part of the default workflow. The current workflow accepts user-provided inputs.
 
 ## Authors
 

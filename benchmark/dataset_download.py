@@ -16,15 +16,19 @@ def load_release(path=RELEASE):
     release = json.loads(Path(path).read_text(encoding='utf-8'))
     if release.get('schema_version') != 1 or not re.fullmatch(r'[0-9a-f]{40}', release['revision']):
         raise ValueError('Invalid dataset release revision')
-    if not re.fullmatch(r'[\w.-]+/[\w.-]+', release['repo']):
+    if release['repo'] != 'AF936/KVCompBench-KV':
         raise ValueError('Invalid dataset repository')
     names = set()
     for item in release['files']:
         name = item['name']
-        if not name or '/' in name or '\\' in name or ':' in name or name in ('.', '..') or name in names:
-            raise ValueError('Invalid or duplicate dataset filename')
-        if any(part in ('', '.', '..') for part in item['path'].split('/')) or '\\' in item['path']:
+        parts = item['path'].split('/')
+        if any(not re.fullmatch(r'[\w.-]+', part) or part in ('.', '..') for part in parts):
             raise ValueError('Invalid dataset remote path')
+        expected = item['path']
+        if parts[0] == 'KVCompBench-input':
+            expected = 'DATASET_README.md' if parts[-1] == 'README.md' else parts[-1]
+        if name != expected or name in names:
+            raise ValueError('Invalid or duplicate dataset filename')
         if not re.fullmatch(r'[0-9a-f]{64}', item['sha256']) or not isinstance(item['bytes'], int) or item['bytes'] < 0:
             raise ValueError('Invalid dataset checksum or size')
         if item['kind'] not in ('tensor', 'metadata'):
@@ -83,8 +87,16 @@ def transfer(url, partial, size, opener=urllib.request.urlopen):
             raise OSError(f'Incomplete download: {downloaded} / {size} bytes')
 
 
-def download_file(release, item, output, force=False, opener=urllib.request.urlopen):
+def destination(output, item):
     target = output / item['name']
+    if not target.parent.resolve().is_relative_to(output.resolve()):
+        raise ValueError('Destination escapes output directory')
+    return target
+
+
+def download_file(release, item, output, force=False, opener=urllib.request.urlopen):
+    target = destination(output, item)
+    target.parent.mkdir(parents=True, exist_ok=True)
     partial = output / (item['name'] + '.part')
     if target.is_symlink() or partial.is_symlink():
         raise ValueError('Refusing a symbolic-link destination: ' + item['name'])
@@ -116,38 +128,68 @@ def download_file(release, item, output, force=False, opener=urllib.request.urlo
     print('VERIFIED:', item['name'], flush=True)
 
 
-def selected_files(release, selection):
-    if not selection:
-        return release['files']
+def selected_files(release, selection=None, hf_path=None, listing=False):
+    files = release['files']
+    if hf_path is not None:
+        exact = [item for item in files if item['path'] == hf_path]
+        if exact:
+            return exact
+        directory = hf_path.removesuffix('/')
+        matches = [item for item in files if item['path'].startswith(directory + '/')]
+        if not matches:
+            raise ValueError('Unknown dataset path: ' + hf_path)
+        if '/' in directory:
+            parent = directory.split('/')[0]
+            matches.extend(item for item in files if item['path'].rpartition('/')[0] == parent
+                           and item['kind'] == 'metadata')
+        return matches
+    if selection is None and listing:
+        return files
+    original = [item for item in files if item['path'].startswith('KVCompBench-input/')]
+    if selection is None:
+        return [item for item in original if item.get('default') or item['kind'] == 'metadata']
     requested = {name.strip().removesuffix('.pt') for name in selection.split(',') if name.strip()}
-    known = {item['name'].removesuffix('.pt') for item in release['files'] if item['kind'] == 'tensor'}
+    known = {item['name'].removesuffix('.pt') for item in original if item['kind'] == 'tensor'}
     if not requested or requested - known:
         raise ValueError('Unknown dataset selection: ' + ', '.join(sorted(requested - known)))
-    return [item for item in release['files'] if item['kind'] == 'metadata' or item['name'].removesuffix('.pt') in requested]
+    return [item for item in original if item['kind'] == 'metadata' or item['name'].removesuffix('.pt') in requested]
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=('list', 'download', 'verify'))
-    parser.add_argument('--datasets', help='Comma-separated dataset filenames, with or without .pt')
+    paths = parser.add_mutually_exclusive_group()
+    paths.add_argument('--hf-path', help='Repository-relative directory or file. Download and verify default to both BF16 tensors.')
+    paths.add_argument('--datasets', help='Legacy comma-separated KVCompBench-input filenames, with or without .pt')
     parser.add_argument('--output', type=Path, default=ROOT / 'benchmark/input', help='Input directory (default: project benchmark/input)')
     parser.add_argument('--force', action='store_true', help='Replace an existing mismatched file only after the new download passes verification')
     args = parser.parse_args(argv)
     if args.force and args.action != 'download':
         parser.error('--force applies only to download')
     release = load_release()
-    files = selected_files(release, args.datasets)
+    try:
+        files = selected_files(release, args.datasets, args.hf_path, args.action == 'list')
+    except ValueError as error:
+        parser.error(str(error))
     print('Dataset:', release['repo'], 'revision:', release['revision'])
     if args.action == 'list':
+        directories = {}
         for item in files:
-            print(f"{item['name']}\t{item['bytes']:,} bytes\t{item['sha256']}")
-        print('Total:', f"{sum(item['bytes'] for item in files):,}", 'bytes')
+            directory = item['path'].rpartition('/')[0]
+            directories.setdefault(directory, []).append(item)
+        for directory, group in directories.items():
+            print(directory, len(group), 'files,', sum(i['bytes'] for i in group), 'bytes')
+            for item in group:
+                marker = ' [default]' if item.get('default') else ''
+                print(f"{item['path']}{marker}\t{item['bytes']:,} bytes\t{item['sha256']}")
+    print('Total:', len(files), 'files,', f"{sum(item['bytes'] for item in files):,}", 'bytes', flush=True)
+    if args.action == 'list':
         return 0
     output = args.output.expanduser().absolute()
     if args.action == 'verify':
         failures = []
         for item in files:
-            path = output / item['name']
+            path = destination(output, item)
             valid = not path.is_symlink() and matches(path, item)
             print('VERIFIED:' if valid else 'MISSING OR MISMATCHED:', item['name'])
             if not valid:
