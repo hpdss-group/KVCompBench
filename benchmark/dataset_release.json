@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "AF936/KVCompBench-KV",
-  "revision": "833f651b8459a5f8a0d4acdc308839f04c669b1d",
+  "revision": "f256cb73b7eb9c1b96942bf75294c333b69fe8ff",
   "files": [
     {
       "name": "LICENSE-DATA",
@@ -67,6 +67,300 @@
       "bytes": 1029443045,
       "sha256": "05a908d313f75019a8f54f53f5a67f4d9352a3ecd189314b40a1cc32246771ed",
       "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-01.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-01.pt",
+      "bytes": 113885939,
+      "sha256": "09266180c485c5f70d63078379800e3fd3fe959684375ada836c10e9b3d2e4ee",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-02.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-02.pt",
+      "bytes": 205612403,
+      "sha256": "670e9f9948addc27c8f45e59c4187c38e4045f5ec7624d4ee0eb239e4937c1fe",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-03.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-03.pt",
+      "bytes": 296775091,
+      "sha256": "5e7e2ab14fedd1fcdd9e0a50ce2acb043c6052e404652aabd8a78bfcfebfc07c",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-04.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-04.pt",
+      "bytes": 347941747,
+      "sha256": "8f46b5293515fa2c612229598adf696a6ff9f33750294a7726e3f515f479c194",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-05.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-05.pt",
+      "bytes": 423539891,
+      "sha256": "fa91cd9ade71cc3f0db9e02b77a753c158afc8b8dcc4c8746a2aae10e7df0a19",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-01.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-01.pt",
+      "bytes": 68966043,
+      "sha256": "5eea77de2097028023672ffb7e10b2198a42ab2cc5e92328e40a060fa643e55b",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-02.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-02.pt",
+      "bytes": 88687835,
+      "sha256": "2e820a10ad5973aad48a1fa74a895f46ab4a22b507d60549a5cba79c39cc2d3c",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-03.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-03.pt",
+      "bytes": 133899483,
+      "sha256": "6911a48941ed0b9ace1ade6f589dc39d15d2fc774ff168bb69d059b7706d29fb",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-04.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-04.pt",
+      "bytes": 258192731,
+      "sha256": "6d7dc3ab4ec5796ec45332b734ac125dd29fb0120d3f2e393bda611c1cad4b00",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-05.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-05.pt",
+      "bytes": 393360091,
+      "sha256": "a07e245e977ebd57e6dfc01324f230bb86616779694a8ec9d4cffb39c16a2064",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-WildChat-4.8M-CHAT-01.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-WildChat-4.8M-CHAT-01.pt",
+      "bytes": 16498185,
+      "sha256": "0481810f97918cebc4e7bfac79f11482e3287483c791a2904d8d24c9919b9569",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-WildChat-4.8M-CHAT-02.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-WildChat-4.8M-CHAT-02.pt",
+      "bytes": 22084937,
+      "sha256": "fef7d81433ff27af14d0b3b0bacc5aabdbad597ae7140258aed84179bd27630a",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-WildChat-4.8M-CHAT-03.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-WildChat-4.8M-CHAT-03.pt",
+      "bytes": 19698889,
+      "sha256": "cc310e0894cecc170eb82b2d1ce8dad948a08abe0249b872c7705292de371e00",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-WildChat-4.8M-CHAT-04.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-WildChat-4.8M-CHAT-04.pt",
+      "bytes": 33739337,
+      "sha256": "2a69408915218c310dbc4551d8b2dd311f69ad3ea7ef4cd7c628adfb0a917e74",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-WildChat-4.8M-CHAT-05.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-WildChat-4.8M-CHAT-05.pt",
+      "bytes": 55573961,
+      "sha256": "b4715306daa2f0776b85076cb37b49a7cf917d08567b26601a0f2de3ef05e50d",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-code_generation_lite-CODE-01.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-code_generation_lite-CODE-01.pt",
+      "bytes": 21228135,
+      "sha256": "8126ce38e09441ffd8d4ce5fa5277d3f0f69215071ea0e8499df9c1904cdb216",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-code_generation_lite-CODE-02.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-code_generation_lite-CODE-02.pt",
+      "bytes": 14890791,
+      "sha256": "23277669528ace8a055405ace6704f8e8b2225f299e48dc1544e5b901e17d9eb",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-code_generation_lite-CODE-03.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-code_generation_lite-CODE-03.pt",
+      "bytes": 31945895,
+      "sha256": "1f4248b950973fcfdafb284ef473dc64fd80c73fc136365d9ee4a13bac2b8c3f",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-code_generation_lite-CODE-04.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-code_generation_lite-CODE-04.pt",
+      "bytes": 22083559,
+      "sha256": "d9f03f76b912b4b05123bde2c6a3aa785a84135a7c87a3213d4ad280a05b0080",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-code_generation_lite-CODE-05.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-code_generation_lite-CODE-05.pt",
+      "bytes": 25705447,
+      "sha256": "a3e8432925a9373cc1047ef86bb2242ad4cf28e343d4eb9914783d1d3df58975",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/README.md",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/README.md",
+      "bytes": 8103,
+      "sha256": "e1ff97fb1ee932964e079a89540bf8fe917e39dcd3628676649d20b99769c3d9",
+      "kind": "metadata"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-01.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-01.pt",
+      "bytes": 113887249,
+      "sha256": "b17bdd74a05ee569cb5f7a9b13575e15bc1dc094b44670f25b78c67fe891dd4b",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-02.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-02.pt",
+      "bytes": 205613073,
+      "sha256": "1cc96dfee70f9a9b0e1bd31038098a6c3d58dce73b2bb1347f27e02db810f4d2",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-03.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-03.pt",
+      "bytes": 290013969,
+      "sha256": "2c21b7de6d88ca67ab004866250d92f9e5708dc7272ca389c552dbf1b244fdfb",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-04.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-04.pt",
+      "bytes": 354375441,
+      "sha256": "f13b014bee5433bd9fecdf7bce0404c85a2b11fd68b7adb12e0dc8dd042a29f1",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-05.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-05.pt",
+      "bytes": 429975569,
+      "sha256": "b43d32d47bf03da90e17cb7593f283013ae771093360f7656714d58d16d7ec2e",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-01.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-01.pt",
+      "bytes": 68967097,
+      "sha256": "a3a54bc5ca5b25e90de445870d166bef898408edfc0f5b2019c565d53ac5b9b0",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-02.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-02.pt",
+      "bytes": 88594489,
+      "sha256": "3a2ffef2ac63de76323ff01314749264e02378fd52f0e71e1bda0fdfa840b54f",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-03.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-03.pt",
+      "bytes": 133900921,
+      "sha256": "8421d433bc923010d69be5d74c407efff646620132f3e23e2f6b9893a5f0f874",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-04.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-04.pt",
+      "bytes": 258722105,
+      "sha256": "e9d84989f0eec9a2b7ca88af022df39771bc285e438949be54a408e3d14452ef",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-05.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-05.pt",
+      "bytes": 399799545,
+      "sha256": "4a18978f89ab90c580a49c952ac0ff43cad8d0654b0c55788ab39467e2cececc",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-01.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-01.pt",
+      "bytes": 16508071,
+      "sha256": "0c02b3bb582cc22ae3d973191721c150eb475e5b3a46ba3835a3fbce56a4a173",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-02.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-02.pt",
+      "bytes": 15753319,
+      "sha256": "09c3f654ad7141d7499a21bb59d620c41f86fab287be16c9ee3e12237f4dfa8c",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-03.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-03.pt",
+      "bytes": 26139751,
+      "sha256": "2d328827a3f3b0281781eea8adee15c66d97455cceb9ec0b4e3071781fdb2e21",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-04.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-04.pt",
+      "bytes": 33840743,
+      "sha256": "9003d0b88e428dd0e1aa21ed0f7213ab5fbe4141d367e7912bcd39f78c743430",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-05.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-05.pt",
+      "bytes": 48817575,
+      "sha256": "3fd5505d3978eab393955c76c60fa86d34de5c01fe3b186afe4d90efe21b854f",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-01.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-01.pt",
+      "bytes": 21230533,
+      "sha256": "7949f391acadff70b9652311aa2e6568a75a670de76a0d0db590da90957909a8",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-02.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-02.pt",
+      "bytes": 14893509,
+      "sha256": "1aef116902a4c29f4f9282a0c736975d5c69f056f472962d9188cbb448fe1ee7",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-03.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-03.pt",
+      "bytes": 41456901,
+      "sha256": "8bf97152b7055bec7212067cf932dadf4eaadf90ebaab9bdfdd756a117571832",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-04.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-04.pt",
+      "bytes": 42233221,
+      "sha256": "8c175ad70bc160fd64d243f09299960c1a9783ef9db47ba4cdc3edf76fd123dc",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-05.pt",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-05.pt",
+      "bytes": 19172997,
+      "sha256": "37ece40f857b36a1e2913e8f1e7ef21998126728c1cc63df57f1c18adc34d702",
+      "kind": "tensor"
+    },
+    {
+      "name": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/README.md",
+      "path": "SCNet-DCU-full-attention-KV-cache/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram/README.md",
+      "bytes": 8258,
+      "sha256": "6c690f926351ce7fe25e4313112ddb3a6c3ff161e15b68133241e1dfba9ecc7d",
+      "kind": "metadata"
     },
     {
       "name": "SCNet-DCU-full-attention-KV-cache/Qwen3.8-27B-Channel-INT8-w8a8/Qwen3.8-27B-Channel-INT8-w8a8-LongBench-v2-Code-Repository-Understanding-REPO-01.pt",
@@ -211,8 +505,8 @@
     {
       "name": "SCNet-DCU-full-attention-KV-cache/Qwen3.8-27B-Channel-INT8-w8a8/README.md",
       "path": "SCNet-DCU-full-attention-KV-cache/Qwen3.8-27B-Channel-INT8-w8a8/README.md",
-      "bytes": 6109,
-      "sha256": "8af9237272d076873a455e19fbc3ead1e54cbc20ffd6310c5e059e925f9f5bbc",
+      "bytes": 6322,
+      "sha256": "99f8a140c3979eb01efc3b06f61da4fd0c949dfb0dbdb3d3b73e4d0705a717ba",
       "kind": "metadata"
     },
     {
@@ -358,8 +652,8 @@
     {
       "name": "SCNet-DCU-full-attention-KV-cache/Qwen3.8-27B/README.md",
       "path": "SCNet-DCU-full-attention-KV-cache/Qwen3.8-27B/README.md",
-      "bytes": 5677,
-      "sha256": "5d26a8b28391dc445154257ec03d976100f8a92861eef966de412c5f205e120b",
+      "bytes": 5944,
+      "sha256": "abdece4bd4ebcab55daed54c726a8946041d300bcb7963415a4490dce1592fca",
       "kind": "metadata"
     },
     {
@@ -505,8 +799,8 @@
     {
       "name": "SCNet-DCU-full-attention-KV-cache/Qwen3.8-Flash-Next-w4a8-slimquant-ngram-int8-mtp/README.md",
       "path": "SCNet-DCU-full-attention-KV-cache/Qwen3.8-Flash-Next-w4a8-slimquant-ngram-int8-mtp/README.md",
-      "bytes": 6531,
-      "sha256": "588952a85ca3129d2b70688cbba215375666fee70d70e24c7b7fe13cac4d714f",
+      "bytes": 6695,
+      "sha256": "cddfc39f1c23238680695af09d6ccdf1d926dfe31f9690fa75c1f6031ac23b95",
       "kind": "metadata"
     },
     {
@@ -652,22 +946,22 @@
     {
       "name": "SCNet-DCU-full-attention-KV-cache/Qwen3.8-Flash-Next/README.md",
       "path": "SCNet-DCU-full-attention-KV-cache/Qwen3.8-Flash-Next/README.md",
-      "bytes": 5949,
-      "sha256": "be1664c48a9e495d5ac208104124470384a296a157499233e3f329729f9bdf9e",
+      "bytes": 6219,
+      "sha256": "b19a023a1b496f082214e6c8d084329d0d18ed2beaffca78b5c4364208eaf2c9",
       "kind": "metadata"
     },
     {
       "name": "SCNet-DCU-full-attention-KV-cache/README.md",
       "path": "SCNet-DCU-full-attention-KV-cache/README.md",
-      "bytes": 5533,
-      "sha256": "637efd2ac3ebd5b1b3b840f02cf7dc83b497df54748612be992a93da1b9d85ea",
+      "bytes": 4101,
+      "sha256": "3fe5df27fb6eec7232b4c647d0d6a811bf82976c3b11c25bcf2784e5dae7b415",
       "kind": "metadata"
     },
     {
       "name": "SCNet-DCU-full-attention-KV-cache/manifest.json",
       "path": "SCNet-DCU-full-attention-KV-cache/manifest.json",
-      "bytes": 107870,
-      "sha256": "d4028af8a5c4b08c9c6028bd38a898515c36f789c4042f559b40c6a5a2e9f8f7",
+      "bytes": 128917,
+      "sha256": "c8769acaebd5aaedf0b0de47265a1cada2f4da44665817f19842a805259b8654",
       "kind": "metadata"
     }
   ]

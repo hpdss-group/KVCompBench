@@ -31,13 +31,33 @@ class DatasetDownload(unittest.TestCase):
         self.item['default'] = True
         self.release = dict(repo='test/data', revision='a' * 40, files=[self.item])
 
+    def test_download_sources_and_selections(self):
+        for index, (endpoint, options) in enumerate([
+            ('https://huggingface.co', []),
+            ('https://hf-mirror.com', ['--mirror', '--hf-path', self.item['path']]),
+            ('https://hf-mirror.com', ['--mirror', '--hf-path', 'KVCompBench-input']),
+            ('https://hf-mirror.com', ['--mirror', '--datasets', 'input', '--force']),
+        ]):
+            with self.subTest(options=options), patch.object(data, 'load_release', return_value=self.release), \
+                    patch.object(data, 'transfer') as transfer:
+                transfer.side_effect = lambda url, part, size, opener: part.write_bytes(self.body)
+                output = self.root / str(index)
+                data.main(['download', '--output', str(output), *options])
+                self.assertEqual(transfer.call_args.args[0],
+                                 f"{endpoint}/datasets/test/data/resolve/{self.release['revision']}/{self.item['path']}")
+
+    def test_mirror_is_download_only(self):
+        for action in ('list', 'verify'):
+            with self.assertRaises(SystemExit):
+                data.main([action, '--mirror'])
+
     def test_resume_download_and_verified_reuse_without_network(self):
         (self.root / 'input.pt.part').write_bytes(self.body[:100])
         def opener(req, timeout):
             self.assertEqual(req.get_header('Range'), 'bytes=100-')
-            self.assertIn('/resolve/' + 'a' * 40 + '/', req.full_url)
+            self.assertTrue(req.full_url.startswith('https://hf-mirror.com/datasets/test/data/resolve/' + 'a' * 40 + '/'))
             return Response(self.body[100:], 206, {'Content-Range': f'bytes 100-{len(self.body)-1}/{len(self.body)}'})
-        data.download_file(self.release, self.item, self.root, opener=opener)
+        data.download_file(self.release, self.item, self.root, opener=opener, endpoint='https://hf-mirror.com')
         self.assertEqual((self.root / 'input.pt').read_bytes(), self.body)
         self.assertFalse((self.root / 'input.pt.part').exists())
         data.download_file(self.release, self.item, self.root,
@@ -89,7 +109,7 @@ class DatasetDownload(unittest.TestCase):
 
     def test_packaged_release_has_all_tensors_and_trusted_checksums(self):
         release = data.load_release()
-        self.assertEqual(sum(x['kind'] == 'tensor' for x in release['files']), 86)
+        self.assertEqual(sum(x['kind'] == 'tensor' for x in release['files']), 126)
         self.assertEqual(release['repo'], 'AF936/KVCompBench-KV')
         self.assertEqual(len(release['revision']), 40)
 
@@ -101,10 +121,18 @@ class DatasetDownload(unittest.TestCase):
                          ['common_deepseek_bf16.pt', 'common_qwen_bf16.pt'])
         self.assertEqual(len(tensors('KVCompBench-input')), 6)
         root = 'SCNet-DCU-full-attention-KV-cache'
-        self.assertEqual(len(tensors(root)), 80)
+        self.assertEqual(len(tensors(root)), 120)
+        models = {item['path'].rsplit('/', 1)[0] for item in tensors(root)}
+        self.assertEqual(len(models), 6)
+        self.assertIn(root + '/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8', models)
+        self.assertIn(root + '/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram', models)
+        for directory in models:
+            with self.subTest(directory=directory):
+                self.assertEqual(len(tensors(directory)), 20)
+                files = data.selected_files(release, hf_path=directory)
+                self.assertEqual({i['path'] for i in files if i['kind'] == 'metadata'},
+                                 {directory + '/README.md', root + '/README.md', root + '/manifest.json'})
         model = root + '/Qwen3.8-27B'
-        self.assertEqual(len(tensors(model)), 20)
-        self.assertEqual(len(data.selected_files(release, hf_path=model)), 23)
         for item in release['files']:
             self.assertEqual(data.selected_files(release, hf_path=item['path']), [item])
         for bad in ('', '..', '/absolute', model[:-1], model + '/../x'):

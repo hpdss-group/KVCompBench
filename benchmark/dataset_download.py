@@ -94,7 +94,8 @@ def destination(output, item):
     return target
 
 
-def download_file(release, item, output, force=False, opener=urllib.request.urlopen):
+def download_file(release, item, output, force=False, opener=urllib.request.urlopen,
+                  endpoint='https://huggingface.co'):
     target = destination(output, item)
     target.parent.mkdir(parents=True, exist_ok=True)
     partial = output / (item['name'] + '.part')
@@ -105,7 +106,7 @@ def download_file(release, item, output, force=False, opener=urllib.request.urlo
         return
     if target.exists() and not force:
         raise ValueError('Existing file differs: ' + str(target) + '. Choose another --output or explicitly use --force.')
-    url = f"https://huggingface.co/datasets/{release['repo']}/resolve/{release['revision']}/{item['path']}"
+    url = f"{endpoint}/datasets/{release['repo']}/resolve/{release['revision']}/{item['path']}"
     print('DOWNLOAD:', item['name'], flush=True)
     # A complete .part left by an interrupted rename can be verified without network access.
     if not matches(partial, item):
@@ -163,7 +164,10 @@ def main(argv=None):
     paths.add_argument('--datasets', help='Legacy comma-separated KVCompBench-input filenames, with or without .pt')
     parser.add_argument('--output', type=Path, default=ROOT / 'benchmark/input', help='Input directory (default: project benchmark/input)')
     parser.add_argument('--force', action='store_true', help='Replace an existing mismatched file only after the new download passes verification')
+    parser.add_argument('--mirror', action='store_true', help='Download via https://hf-mirror.com instead of Hugging Face')
     args = parser.parse_args(argv)
+    if args.mirror and args.action != 'download':
+        parser.error('--mirror applies only to download')
     if args.force and args.action != 'download':
         parser.error('--force applies only to download')
     release = load_release()
@@ -195,9 +199,11 @@ def main(argv=None):
             if not valid:
                 failures.append(item['name'])
         return 1 if failures else 0
+    endpoint = 'https://hf-mirror.com' if args.mirror else 'https://huggingface.co'
+    print('Download source:', endpoint, flush=True)
     output.mkdir(parents=True, exist_ok=True)
     for item in files:
-        download_file(release, item, output, args.force)
+        download_file(release, item, output, args.force, endpoint=endpoint)
     print('All selected files verified:', output)
     return 0
 
