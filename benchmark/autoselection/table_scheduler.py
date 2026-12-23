@@ -87,7 +87,7 @@ def resources(config, jobs, threads, visible):
             permitted = {x.strip() for x in inherited.split(",") if x.strip()}
             inventory = [x for x in inventory if x["index"] in permitted or x["uuid"] in permitted]
         devices = policy.gpu_slots(config.get("scheduler", "gpus", fallback="visible"),
-                                   inventory, visible)[:gpu_jobs]
+                                   inventory, visible, defer_busy=True)[:gpu_jobs]
     allowed = os.sched_getaffinity(0)
     if order == "simultaneous" and workers and devices:
         slots = policy.cpu_slots(allowed, workers + len(devices), cores)
@@ -130,12 +130,11 @@ def run(jobs, plan, output, poll_seconds=.25):
             while any(pending.values()) or active:
                 for gpu in (True, False):
                     while pending[gpu] and slots[gpu]:
-                        slot = slots[gpu].pop(0)
+                        slot = policy.idle_slot(plan["devices"], slots[gpu]) if gpu else slots[gpu][0]
+                        if slot is None:
+                            break
+                        slots[gpu].remove(slot)
                         device = plan["devices"][slot] if gpu else None
-                        if device:
-                            card = next((x for x in policy.gpu_inventory() if x["uuid"] == device), None)
-                            if card is None or card["util"] > 5 or card["memory"] > 256:
-                                raise RuntimeError("GPU became busy before launch: " + device)
                         job = pending[gpu].pop(0)
                         affinity = plan["gpu_cpu"][slot] if gpu else plan["cpu"][slot]
                         context = dict(policy=state["policy"], phase_order=plan["phase_order"],
@@ -176,6 +175,8 @@ def run(jobs, plan, output, poll_seconds=.25):
                     save()
                 if active:
                     time.sleep(poll_seconds)
+                elif pending[True]:
+                    time.sleep(2)
         state.update(status="failed" if failures else "complete", finished=time.time())
         save()
         return int(bool(failures))

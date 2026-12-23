@@ -64,10 +64,12 @@ class Showcase(unittest.TestCase):
             selected = root/'show/my experiment #1'
             selected.mkdir(parents=True)
             shutil.copyfile(root/'benchmark/output/private/results.json', selected/'results.json')
+            (root/'show/default.txt').write_text('my experiment #1\n', encoding='utf-8')
             (selected/'private.log').write_text('not public')
             with patch.object(site, 'ROOT', root):
                 site.build(root/'site')
             catalog = json.loads((root/'site/show/index.json').read_text(encoding='utf-8'))
+            self.assertTrue(catalog['results'][0]['default'])
             self.assertEqual(catalog['results'][0]['title'], 'my experiment #1')
             self.assertTrue((root/'site/show/my experiment #1/results.json').exists())
             self.assertFalse((root/'site/show/my experiment #1/private.log').exists())

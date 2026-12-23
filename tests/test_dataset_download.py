@@ -109,7 +109,7 @@ class DatasetDownload(unittest.TestCase):
 
     def test_packaged_release_has_all_tensors_and_trusted_checksums(self):
         release = data.load_release()
-        self.assertEqual(sum(x['kind'] == 'tensor' for x in release['files']), 126)
+        self.assertEqual(sum(x['kind'] == 'tensor' for x in release['files']), 206)
         self.assertEqual(release['repo'], 'AF936/KVCompBench-KV')
         self.assertEqual(len(release['revision']), 40)
 
@@ -121,9 +121,13 @@ class DatasetDownload(unittest.TestCase):
                          ['common_deepseek_bf16.pt', 'common_qwen_bf16.pt'])
         self.assertEqual(len(tensors('KVCompBench-input')), 6)
         root = 'SCNet-DCU-full-attention-KV-cache'
-        self.assertEqual(len(tensors(root)), 120)
+        self.assertEqual(len(tensors(root)), 200)
         models = {item['path'].rsplit('/', 1)[0] for item in tensors(root)}
-        self.assertEqual(len(models), 6)
+        self.assertEqual(len(models), 10)
+        self.assertIn(root + '/Hy4-Channel-INT4-w4a8', models)
+        self.assertIn(root + '/GLM-5.3-Flash', models)
+        self.assertIn(root + '/GLM-5.3-Flash-CHANNEL-INT8-w8a8-v1', models)
+        self.assertIn(root + '/GLM-5.3-Flash-Channel-INT8-w8a8', models)
         self.assertIn(root + '/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8', models)
         self.assertIn(root + '/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram', models)
         for directory in models:

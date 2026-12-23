@@ -91,6 +91,8 @@ def main():
     memory_fraction=c.getfloat('benchmark','max_batch_memory_fraction',fallback=0.5)
     if not 1<=workers<=256 or not 0<memory_fraction<=0.8:raise ValueError('Invalid workers/batch budget')
     retain_frames=c.getboolean('benchmark','retain_frames',fallback=True)
+    from gpu_workload import standardize, GIB
+    fixed = encode_request == decode_request == 'max' and max_bytes in (None, GIB)
     import torch
     omitted={}
     common={str(f.relative_to(root)):digest(f) for f in sorted((root/'benchmark/compression_framework').rglob('*.py')) if '__pycache__' not in f.parts}
@@ -184,6 +186,8 @@ def main():
                 for row in batch_rows:row.update(encode_batch_policy=encode_request,decode_batch_policy=decode_request,batch_selection=json.dumps(batch_plan,sort_keys=True))
                 if hasattr(runtime,'result_metadata'):
                     for row in batch_rows:row.update(runtime.result_metadata())
+                if fixed:
+                    for row in batch_rows:standardize(row,out,runtime,pages)
                 rows.extend(batch_rows)
                 write_rows(out, rows)
                 continue
@@ -247,6 +251,7 @@ def main():
                 row=dict(quantization_metrics=json.dumps(pages.dataset_metadata.get('quantization_metrics',{}),sort_keys=True),storage_dtype=pages.dtype,page_format=pages.page_format,quantization_origin=pages.quantization_origin,data_bytes=sum(r['page']['data_bytes'] for r in records),scale_bytes=sum(r['page']['scale_bytes'] for r in records),dataset=dataset_id(filename),validation_only=args.validate_only,codec=name,execution_path=mode,job_fingerprint=job,encode_job=encjob,frame_format=route.backend_id,layout=layout['layout'],page_tokens=layout.get('page_tokens',''),block_bytes=pages.block_bytes,cpu_encode_threads=effective,decode_batch_blocks=batch_size if mode.endswith('-GPU') else 1,decode_batch_kind=records[0]['decode_batch_kind'],blocks=count,verified_blocks=count,raw_bytes=raw,compressed_bytes=packed,compression_ratio=raw/packed,encode_mib_s=raw/1048576/sum(r['encode_seconds'] for r in records),decode_mib_s=raw/1048576/sum(r['decode_seconds'] for r in records),encode_page_mib_s=raw/1048576/sum(r['encode_page_seconds'] for r in records),decode_page_mib_s=raw/1048576/sum(r['decode_page_seconds'] for r in records),setup_seconds=records[0].get('setup_seconds',0),timing_version=TIMING_VERSION,fingerprint_schema='layered-measurement-v2',frames_retained=retain_frames,encode_batch_blocks=1,encode_batch_min_blocks=1,encode_batch_requested_blocks=1,encode_timing_scope='gpu_codec_call_cuda_events' if mode.startswith('GPU-') else 'cpu_codec_call_perf_counter',decode_timing_scope='gpu_codec_call_cuda_events' if mode.endswith('-GPU') else 'cpu_codec_call_perf_counter')
                 row.update(encode_batch_policy=encode_request,decode_batch_policy=decode_request,batch_selection=json.dumps(batch_plan,sort_keys=True))
                 if hasattr(runtime,'result_metadata'):row.update(runtime.result_metadata())
+                if fixed:standardize(row,out,runtime,pages)
                 rows.append(row)
             write_rows(out, rows)
     if (out/'.frames').exists() and not any((out/'.frames').iterdir()):(out/'.frames').rmdir()

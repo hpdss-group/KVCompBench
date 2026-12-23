@@ -71,8 +71,16 @@ def worker(request):
     call = lambda indices: measure(pages, runtime, request["config"], indices, 2,
                                    request["encode_batch"], request["decode_batch"])
     if request["scope"] == "small":
-        return sampled_measure(call, sample_groups(len(pages), request["sample"]))
-    return call(range(len(pages)))
+        groups = sample_groups(len(pages), request["sample"])
+        result = sampled_measure(call, groups)
+        indices = sorted(i for group in groups for i in group)
+    else:
+        indices = range(len(pages))
+        result = call(indices)
+    if request.get("workload_1gib", False):
+        from preprocess_workload import standardize
+        return standardize(result, pages, indices, runtime, request["config"])
+    return result
 
 
 if __name__ == "__main__":

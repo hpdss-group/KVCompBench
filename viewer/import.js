@@ -16,6 +16,8 @@ function validateResults(report){
 }
 function defaultPublishedIndex(entries){
  if(!Array.isArray(entries)||!entries.length)return -1;
+ const preferred=entries.findIndex(entry=>entry?.default===true);
+ if(preferred>=0)return preferred;
  const preprocessing=entries.findIndex(entry=>entry?.mode==='preprocessing');
  return preprocessing>=0?preprocessing:0;
 }
@@ -229,7 +231,9 @@ if(typeof document!=='undefined'){
   if(generation!==localGeneration)return;
   let added=0;const errors=[],first=localReports.length;
   for(const file of files){try{
-   if(file.size>100*1024*1024)throw Error('File exceeds 100 MiB');
+   if(file.size>500*1024*1024&&!window.confirm(
+    file.name+' exceeds 500 MiB. Loading it may use a lot of memory or make this tab unresponsive. Continue?'
+   )){errors.push(file.name+': canceled');continue;}
    const report=validateResults(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
    if(generation!==localGeneration)return;
    const label=localReportLabel(file.name,report,localReports.length);

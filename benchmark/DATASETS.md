@@ -80,6 +80,22 @@ kv_semantics = separate
 
 上面的六维轴仅为示例；按真实 tensor 配置。预处理只适用于具有相应语义的 KV 输入。原生 KV snapshot 使用框架的 native_kv 配置。
 
+`deepseek-native-kv.v1`（`stages` 结构）使用 `native_kv = true`，按 `component` 选择组件，`stage` 可选 `all`、`prefill` 或 `decode_end`。原始 `uint8` 字节页面逐页保留，`storage_dtype = raw_bytes`，不推断数值精度、不反量化、不把组件拼接成 dense tensor：
+
+```ini
+[benchmark_datasets]
+DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/WildChat-4.8M-CHAT-01.pt = 131072
+
+[dataset:DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8/WildChat-4.8M-CHAT-01.pt]
+layout = kv
+native_kv = true
+component = dsv4_swa_kv
+stage = all
+page_tokens = 256
+```
+
+可选组件包括 `dsv4_swa_kv`、`draft_dsv4_swa_kv`、`c1_kv`、`c1_indexer`、`c2_kv`、`c2_indexer`、`c2_request_state`；默认 `component = dsv4_swa_kv`。没有捕获页面的组件会被拒绝。
+
 ## 输入信息随结果保存
 
 来源信息直接从输入 `.pt` / raw bundle 内嵌的 metadata、provenance 及各 record 提取，不从 README 或评测配置填写，不根据文件名推断模型。原始元信息保存在 `results.json` 的 `datasets[].input_metadata`，提取字段及其在元数据中的位置保存在 `input_information`。缺失信息标为“输入未提供”；不同记录值不一致时保留全部来源，不任意选择。

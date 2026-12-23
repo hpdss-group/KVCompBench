@@ -41,7 +41,16 @@ def gpu_inventory():
     return inventory
 
 
-def gpu_slots(request, inventory, visible=None):
+def idle(card):
+    return card['util'] <= 5 and card['memory'] <= 256
+
+
+def idle_slot(devices, slots):
+    ready = {card['uuid'] for card in gpu_inventory() if idle(card)}
+    return next((i for i in slots if devices[i] in ready), None)
+
+
+def gpu_slots(request, inventory, visible=None, *, defer_busy=False):
     # Respect an inherited visibility restriction even for auto selection.
     allowed=None if visible is None else {x.strip() for x in visible.split(',') if x.strip()}
     available=[x for x in inventory if allowed is None or x['index'] in allowed or x['uuid'] in allowed]
@@ -57,13 +66,13 @@ def gpu_slots(request, inventory, visible=None):
     if request == 'visible':
         if allowed is None:raise ValueError('scheduler_gpus=visible requires CUDA_VISIBLE_DEVICES')
         selected=available
-    elif request == 'auto':selected=[x for x in available if x['util']<=5 and x['memory']<=256]
+    elif request == 'auto':selected=[x for x in available if idle(x)] or (available if defer_busy else [])
     else:
         wanted=[x.strip() for x in request.split(',')]
         selected=[x for x in available if x['index'] in wanted or x['uuid'] in wanted]
         if len(set(wanted))!=len(wanted) or len(selected)!=len(wanted):raise ValueError('Invalid or invisible scheduler GPU selection')
     if not selected:raise RuntimeError('No eligible idle GPU; no GPU workers launched')
-    if any(x['util']>5 or x['memory']>256 for x in selected):raise RuntimeError('Selected GPU is busy')
+    if not defer_busy and not all(map(idle,selected)):raise RuntimeError('Selected GPU is busy')
     return [x['uuid'] for x in (selected[:limit] if limit is not None else selected)]
 
 
@@ -137,7 +146,7 @@ def run(args,config,out):
     queues={False:[],True:[]}
     for name,route in sorted(routes.items()):queues[route.mode.endswith('-GPU')].append(name)
     if not routes:raise ValueError('No compatible codecs selected')
-    devices=gpu_slots(c.get('scheduler','gpus',fallback='auto'),gpu_inventory(),os.environ.get('CUDA_VISIBLE_DEVICES')) if queues[True] else []
+    devices=gpu_slots(c.get('scheduler','gpus',fallback='auto'),gpu_inventory(),os.environ.get('CUDA_VISIBLE_DEVICES'),defer_busy=True) if queues[True] else []
     cpu,gpu_cpu=resource_affinity(os.sched_getaffinity(0),workers,cores,len(devices),phase_order=='simultaneous')
     # Refuse to combine scheduled records with a previous serial experiment.
     if (out/'result.csv').exists() and not (out/'scheduler.json').exists():
@@ -161,11 +170,12 @@ def run(args,config,out):
             while any(pending.values()) or active:
                 for gpu in (True,False):
                     while pending[gpu] and slots[gpu]:
-                        slot=slots[gpu].pop(0);name=pending[gpu].pop(0)
+                        slot=idle_slot(devices,slots[gpu]) if gpu else slots[gpu][0]
+                        if slot is None:
+                            break
+                        slots[gpu].remove(slot)
+                        name=pending[gpu].pop(0)
                         device=devices[slot] if gpu else None
-                        if device:
-                            status=next(x for x in gpu_inventory() if x['uuid']==device)
-                            if status['util']>5 or status['memory']>256:raise RuntimeError('GPU became busy before launch: '+device)
                         affinity=gpu_cpu[slot] if gpu else cpu[slot]
                         context=dict(policy=state['policy'],phase_order=phase_order,phase='gpu' if gpu else 'cpu',cpu_affinity=affinity,phase_workers=len(devices) if gpu else workers,gpu_uuid=device)
                         if phase_order=='simultaneous':context['concurrency_limits']={'cpu':workers,'gpu':len(devices)}
@@ -196,6 +206,7 @@ def run(args,config,out):
                     done=[out/x['output'] for x in state['jobs'] if x['status']=='complete']
                     state['rows']=merge_results(root,out,done,config);save()
                 if active:time.sleep(.25)
+                elif pending[True]:time.sleep(2)
         if not state.get('rows'):raise RuntimeError('No completed eligible configurations')
         state.update(status='complete',finished=time.time());save()
         print('SCHEDULER_COMPLETE',state.get('rows',0),out,flush=True)

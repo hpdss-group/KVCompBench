@@ -78,7 +78,7 @@ class Parameters(unittest.TestCase):
 
 
 class Processes(unittest.TestCase):
-    def exercise(self, order, fail=False, gpu_count=1):
+    def exercise(self, order, fail=False, gpu_count=1, busy=False):
         allowed = sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else list(range(4))
         if len(allowed) < 4:
             self.skipTest("Needs four allowed CPUs")
@@ -105,13 +105,16 @@ sys.exit(int(sys.argv[2]))
                 gpu_cpu=[[allowed[i]] for i in range(gpu_count)],
                 cpu=[[allowed[gpu_count]], [allowed[gpu_count+1]]], threads=1, cores=1)
             cards = [dict(index=str(i), uuid=device, util=0, memory=0) for i, device in enumerate(plan["devices"])]
-            with patch.object(policy, "gpu_inventory", return_value=cards):
+            samples = iter([[dict(cards[0], util=6), cards[1]]]) if busy else iter([])
+            with patch.object(policy, "gpu_inventory", side_effect=lambda: next(samples, cards)):
                 self.assertEqual(scheduler.run(jobs, plan, root / "run", .02), int(fail))
             state = json.loads((root / "run/table-scheduler.json").read_text())
             self.assertEqual(state["status"], "failed" if fail else "complete")
             self.assertEqual(len(state["jobs"]), len(jobs))
             observations = [json.loads((job["target"] / "observed.json").read_text()) for job in jobs]
             gpu, cpu = observations[:3], observations[3:]
+            if busy:
+                self.assertEqual(gpu[0]["visible"], "GPU-test1")
             for device in plan["devices"]:
                 on_device = [v for v in gpu if v["context"]["gpu_uuid"] == device]
                 for previous, current in zip(on_device, on_device[1:]):
@@ -128,6 +131,9 @@ sys.exit(int(sys.argv[2]))
                 self.assertLessEqual(max(v["end"] for v in cpu), min(v["start"] for v in gpu))
             else:
                 self.assertTrue(any(a["start"] < b["end"] and b["start"] < a["end"] for a in gpu for b in cpu))
+
+    def test_skip_busy_card(self):
+        self.exercise("gpu-first", gpu_count=2, busy=True)
 
     def test_gpu_first(self):
         self.exercise("gpu-first")

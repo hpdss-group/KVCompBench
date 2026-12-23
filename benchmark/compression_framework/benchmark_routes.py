@@ -58,6 +58,8 @@ def discover_routes(directory, codec_set='all', execution_device='declared', dty
         raise ValueError('codec_set must be core or all')
     if execution_device not in ('cpu', 'declared'):
         raise ValueError('execution_device must be cpu or declared')
+    if dtype == 'raw_bytes':
+        dtype = 'bf16'
     directory=Path(directory);plugins=load_plugins(directory)
     if execution_device=='declared':
                 from gpu_codec import discover_gpu_codecs

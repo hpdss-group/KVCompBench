@@ -259,7 +259,8 @@ def main(dataset=None):
                         benchmark=str(root), input=str(args.input / (dataset_filename(dataset))),
                         layout=manifest[dataset_filename(dataset)]["layout"], codec=codec, config=config,
                         scope=scope, sample=args.sample, encode_batch=encode_batch,
-                        decode_batch=decode_batch, scratch=str(args.output)))
+                        decode_batch=decode_batch, scratch=str(args.output),
+                        workload_1gib=bool(rows[dataset, codec].get("workload_bytes"))))
                 except Exception as exc:
                     measured = dict(verify=False, error=f"{type(exc).__name__}: {exc}", traceback=__import__("traceback").format_exc())
                 round_state.store(key, measured)

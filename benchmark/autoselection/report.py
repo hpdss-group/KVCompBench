@@ -196,6 +196,9 @@ def render(baseline, run_dir, out, encode_weight=.5, raw_only=False):
             enc,dec=m["enc"],m["dec"]
             points.append(dict(codec=m["codec"],config=m["config"],scope=m["scope"],cr=m["cr"],tp=rate(enc,dec),enc=enc,dec=dec,
                                gain=m["cr"]/float(base["compression_ratio"])))
+            if m.get("workload_bytes"):
+                points[-1].update({k: v for k, v in m.items()
+                                   if k.startswith("workload_") and k != "workload_runs"})
         experiment=file.parent/'experiment.json'
         base=json.loads(experiment.read_text(encoding="utf-8")).get("base",[]) if experiment.exists() else []
         groups.append(dict(dataset=dataset,route=route,points=points,base=base,
@@ -219,6 +222,14 @@ def render(baseline, run_dir, out, encode_weight=.5, raw_only=False):
                 point.update(measured_pages=int(row.get('verified_blocks') or 0),
                              measured_bytes=int(row.get('raw_bytes') or 0),
                              calibration_pages=int(row.get('lc_calibration_pages') or 0))
+                if row.get("workload_bytes"):
+                    point.update(workload_bytes=int(row["workload_bytes"]),
+                                 workload_frames=int(row["workload_frames"]),
+                                 workload_batches=int(row["workload_batches"]),
+                                 workload_reuse=float(row["workload_reuse"]),
+                                 workload_framing=row["workload_framing"],
+                                 native_enc=float(row["native_encode_mib_s"]) * 1048576 / 1e9,
+                                 native_dec=float(row["native_decode_mib_s"]) * 1048576 / 1e9)
             for key in ("tp", "enc", "dec"):
                 point[key] *= 1048576 / 1e9
     out.mkdir(parents=True,exist_ok=True)

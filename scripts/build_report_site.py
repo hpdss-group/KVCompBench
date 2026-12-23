@@ -48,6 +48,12 @@ def build(output):
     if output.exists() and any(output.iterdir()):
         raise ValueError('Site output must be empty: '+str(output))
     entries = showcase_files(ROOT/'show')
+    config = ROOT/'show/default.txt'
+    if config.is_file():
+        preferred = config.read_text(encoding='utf-8-sig').strip()
+        for _, relative, entry in entries:
+            if relative.parent.as_posix() == preferred:
+                entry['default'] = True
     shutil.copytree(ROOT/'viewer', output, dirs_exist_ok=True)
     if (ROOT/'blog').is_dir():
         shutil.copytree(ROOT/'blog', output/'blog', dirs_exist_ok=True)

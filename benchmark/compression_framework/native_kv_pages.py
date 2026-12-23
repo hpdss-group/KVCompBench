@@ -12,6 +12,177 @@ def load(path):
     return torch.load(path, map_location='cpu', weights_only=True, mmap=True)
 
 
+DEEPSEEK_SCHEMA = 'deepseek-native-kv.v1'
+DEEPSEEK_DEFAULT_COMPONENT = 'dsv4_swa_kv'
+
+
+def deepseek_stages(value):
+    return (isinstance(value, dict) and value.get('schema') == DEEPSEEK_SCHEMA
+            and isinstance(value.get('stages'), dict))
+
+
+def deepseek_layout(config, value):
+    resolved = dict(config)
+    resolved['layout'] = 'kv'
+    resolved['native_kv'] = 'true'
+    resolved['native_format'] = 'deepseek_stages'
+    resolved['component'] = (config.get('component') or DEEPSEEK_DEFAULT_COMPONENT).strip()
+    stage = (config.get('stage') or 'all').strip()
+    if stage not in ('all', 'prefill', 'decode_end'):
+        raise ValueError('stage must be all, prefill or decode_end: ' + stage)
+    resolved['stage'] = stage
+    resolved['dtype'] = 'raw_bytes'
+    if not resolved.get('page_tokens'):
+        sizes = {int(stage_value.get('metadata', {}).get('page_size', 0) or 0)
+                 for name, stage_value in value['stages'].items()
+                 if stage == 'all' or name == stage}
+        sizes.discard(0)
+        if len(sizes) == 1:
+            resolved['page_tokens'] = str(sizes.pop())
+        elif len(sizes) > 1:
+            raise ValueError('Inconsistent DeepSeek stage page_size; set page_tokens explicitly')
+    return resolved
+
+
+class DeepSeekNativePages:
+    """Expose one DeepSeek V4.1 native component as opaque byte pages."""
+
+    def __init__(self, path, config, value=None):
+        import torch
+        value = load(str(Path(path))) if value is None else value
+        config = dict(config)
+        component = (config.get('component') or DEEPSEEK_DEFAULT_COMPONENT).strip()
+        stage_filter = (config.get('stage') or 'all').strip()
+        if stage_filter not in ('all', 'prefill', 'decode_end'):
+            raise ValueError('stage must be all, prefill or decode_end: ' + stage_filter)
+        stages = value.get('stages') or {}
+        if not isinstance(stages, dict) or not stages:
+            raise ValueError('DeepSeek native snapshot has no stages')
+        entries = []
+        available = set()
+        page_sizes = set()
+        item_len = None
+        for stage_name, stage_value in stages.items():
+            records = stage_value.get('records') or {}
+            tensors = stage_value.get('tensors') or {}
+            metadata = stage_value.get('metadata') or {}
+            for record in records.values():
+                descriptor = record.get('descriptor')
+                if isinstance(descriptor, (list, tuple)) and descriptor:
+                    available.add(str(descriptor[0]))
+            if stage_filter not in ('all', stage_name):
+                continue
+            page_size = metadata.get('page_size')
+            if page_size:
+                page_sizes.add(int(page_size))
+            for key, record in records.items():
+                descriptor = record.get('descriptor')
+                if not (isinstance(descriptor, (list, tuple)) and str(descriptor[0]) == component):
+                    continue
+                tensor = tensors.get(key)
+                if not isinstance(tensor, torch.Tensor):
+                    raise ValueError('DeepSeek native record has no tensor: ' + key)
+                if tensor.dtype != torch.uint8 or tensor.ndim != 2:
+                    raise ValueError('DeepSeek native record must be a 2-D uint8 tensor: ' + key)
+                width = int(tensor.shape[1])
+                if item_len is None:
+                    item_len = width
+                elif width != item_len:
+                    raise ValueError('DeepSeek native component page sizes differ: ' + component)
+                pages = int(tensor.shape[0])
+                entries.append(dict(stage=stage_name, key=key, descriptor=list(descriptor),
+                                    tensor=tensor, pages=pages))
+        if not entries:
+            raise ValueError('DeepSeek native component not found: ' + component + '; available: ' + ', '.join(sorted(available)))
+        if not item_len:
+            raise ValueError('DeepSeek native component has an empty page width: ' + component)
+        page_tokens = config.get('page_tokens')
+        if page_tokens in (None, ''):
+            if len(page_sizes) == 1:
+                page_tokens = next(iter(page_sizes))
+            elif not page_sizes:
+                page_tokens = 1
+            else:
+                raise ValueError('Inconsistent DeepSeek stage page_size; set page_tokens explicitly')
+        page_tokens = int(page_tokens)
+        if page_tokens < 1:
+            raise ValueError('page_tokens must be positive')
+        self.config = dict(config, layout='kv', native_kv='true',
+                           native_format='deepseek_stages', component=component,
+                           stage=stage_filter, dtype='raw_bytes', page_tokens=str(page_tokens))
+        self.layout = 'kv'
+        self.tokens = page_tokens
+        self.component = component
+        self.stage = stage_filter
+        self.raw_only = False
+        self.dtype = 'raw_bytes'
+        self.route_dtype = 'raw_bytes'
+        self.page_format = 'deepseek-native-page-v1'
+        self.quantization_origin = 'native_snapshot_raw'
+        self.metadata = value
+        self.entries = entries
+        self.item_len = item_len
+        self.element_bytes = 1
+        self.ends = []
+        total = 0
+        for entry in entries:
+            total += entry['pages']
+            self.ends.append(total)
+        if not total:
+            raise ValueError('DeepSeek native component has no captured pages: ' + component)
+        self.count = total
+        self.shape = [total, item_len]
+        self.block_bytes = item_len
+        self.record_bytes = item_len
+        self.per_outer = total
+        self.tensor = entries[0]['tensor']
+        self.dataset_metadata = dict(
+            source_file=config.get('source_file') or Path(path).name,
+            component=component,
+            stage=stage_filter,
+            schema=DEEPSEEK_SCHEMA,
+            storage_dtype='raw_bytes',
+            page_format=self.page_format,
+            quantization_origin=self.quantization_origin,
+            page_tokens=page_tokens,
+            original_dtypes=['uint8'],
+            raw_bytes=total * item_len,
+            precision='unspecified; native page bytes preserved verbatim',
+            input_adapter='deepseek-native-v1',
+            native_records=[dict(stage=e['stage'], key=e['key'], descriptor=e['descriptor'],
+                                 shape=list(e['tensor'].shape), pages=e['pages']) for e in entries])
+        from input_metadata import metadata_snapshot
+        self.dataset_metadata['input_metadata'] = metadata_snapshot(value)
+
+    def __len__(self):
+        return self.count
+
+    def _location(self, index):
+        if not 0 <= index < self.count:
+            raise IndexError(index)
+        group = bisect.bisect_right(self.ends, index)
+        prior = self.ends[group - 1] if group else 0
+        return self.entries[group], index - prior
+
+    def descriptor(self, index):
+        entry, page_index = self._location(index)
+        return dict(index=index, layout='kv', component=self.component, stage=entry['stage'],
+                    record_key=entry['key'], record_descriptor=entry['descriptor'],
+                    page_index=page_index, page_tokens=self.tokens,
+                    storage_dtype=self.dtype, page_format=self.page_format,
+                    data_bytes=self.item_len, scale_bytes=0, scale_offset=self.item_len,
+                    raw_bytes=self.item_len)
+
+    def __getitem__(self, index):
+        entry, page_index = self._location(index)
+        return entry['tensor'][page_index].contiguous().numpy().tobytes()
+
+    def split_page(self, index, raw):
+        if len(raw) != self.item_len:
+            raise ValueError('DeepSeek native page byte count mismatch')
+        return raw, b''
+
+
 def native_layouts(layouts, input_dir):
     result = {}
     for source, config in layouts.items():
@@ -19,6 +190,9 @@ def native_layouts(layouts, input_dir):
             result[source] = config
             continue
         value = load(str(Path(input_dir) / source))
+        if deepseek_stages(value):
+            result[source] = deepseek_layout(config, value)
+            continue
         cache = value['kv_cache']
         components = list(dict.fromkeys(k.split('.')[0] for k in cache)) if isinstance(cache, dict) else ['kv']
         if 'kv_scales' in value:
@@ -33,7 +207,9 @@ def native_layouts(layouts, input_dir):
     # Explicit multipliers are carried by each native dataset configuration.
     groups = {}
     for name, layout in result.items():
-        if layout.get('component') == 'shared_scales' or layout.get('native_kv', 'false').lower() != 'true':
+        if (layout.get('component') == 'shared_scales'
+                or layout.get('native_kv', 'false').lower() != 'true'
+                or layout.get('native_format') == 'deepseek_stages'):
             continue
         kind = layout['dtype']
         multiplier = int(layout.get('_lcm_bf16' if kind == 'bf16' else '_lcm_fp8', '0'))
@@ -48,6 +224,12 @@ def native_layouts(layouts, input_dir):
 
 
 class NativePages:
+    def __new__(cls, path, config):
+        value = load(str(Path(path)))
+        if deepseek_stages(value):
+            return DeepSeekNativePages(path, config, value=value)
+        return super().__new__(cls)
+
     def __init__(self, path, config):
         import torch
         value = load(str(Path(path)))

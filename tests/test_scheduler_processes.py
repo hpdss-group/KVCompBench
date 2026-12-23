@@ -7,14 +7,14 @@ spec=importlib.util.spec_from_file_location('scheduler_under_test',Path(__file__
 
 @unittest.skipUnless(hasattr(os,'sched_setaffinity'),'Linux affinity required')
 class ProcessTests(unittest.TestCase):
- def exercise(self,order,fail=False):
+ def exercise(self,order,fail=False,busy=False):
   allowed=sorted(os.sched_getaffinity(0))
   if len(allowed)<3:self.skipTest('Needs three allowed logical CPUs')
   with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
    root=Path(tmp);(root/'benchmark').mkdir();config=root/'settings.ini';out=root/'benchmark/output/test'
    config.write_text('[benchmark]\ncpu_encode_threads=1\n[scheduler]\nenabled=true\nphase_order='+order+'\ncpu_workers=2\ncpu_cores_per_worker=1\ngpus=auto\n')
    routes=ModuleType('benchmark_routes');routes.select_routes=lambda *a,**kw:{n:SimpleNamespace(mode=mode) for n,mode in [('cpu-a','CPU-CPU'),('cpu-b','CPU-CPU'),('cpu-c','CPU-CPU'),('gpu-a','GPU-GPU'),('gpu-b','GPU-GPU')]}
-   layout=ModuleType('page_alignment');layout.aligned_dataset_configs=lambda *a:{'sample.pt':{'dtype':'bf16'}}
+   layout=ModuleType('page_alignment');layout.aligned_dataset_configs=lambda *a:{'sample.pt':{'layout':'kv','dtype':'bf16'}}
    actual_popen=subprocess.Popen;children=[];merges=[]
    code="""import os,sys,json,time
 from pathlib import Path
@@ -32,7 +32,8 @@ if sys.argv[3]=='1' and name=='cpu-a':sys.exit(3)
     self.assertTrue(all((p/'done').exists() for p in folders));self.assertTrue(all(p.poll() is not None for p in children));merges.append(len(folders));return len(folders)
    args=SimpleNamespace(root=root,cpu_only=False,codecs=None,validate_only=False)
    inventory=[dict(index='0',uuid='GPU-test0',util=0,memory=0)]
-   with patch.dict(sys.modules,{'benchmark_routes':routes,'page_alignment':layout}),patch.dict(os.environ,{'CUDA_VISIBLE_DEVICES':'GPU-test0'}),patch.object(m,'gpu_inventory',return_value=inventory),patch.object(m.subprocess,'Popen',side_effect=launch),patch.object(m,'merge_results',side_effect=merge):
+   samples=iter([inventory,[dict(inventory[0],memory=257)]]) if busy else iter([])
+   with patch.dict(sys.modules,{'benchmark_routes':routes,'page_alignment':layout}),patch.dict(os.environ,{'CUDA_VISIBLE_DEVICES':'GPU-test0'}),patch.object(m,'gpu_inventory',side_effect=lambda:next(samples,inventory)),patch.object(m.subprocess,'Popen',side_effect=launch),patch.object(m,'merge_results',side_effect=merge):
     if fail:
      with self.assertRaises(RuntimeError):m.run(args,config,out)
     else:m.run(args,config,out)
@@ -52,6 +53,7 @@ if sys.argv[3]=='1' and name=='cpu-a':sys.exit(3)
    elif order=='gpu-first':self.assertLessEqual(max(j['finished'] for j in gpu),min(j['started'] for j in cpu))
    else:self.assertLessEqual(max(j['finished'] for j in cpu),min(j['started'] for j in gpu))
  def test_simultaneous(self):self.exercise('simultaneous')
+ def test_busy_retry(self):self.exercise('gpu-first',busy=True)
  def test_gpu_first(self):self.exercise('gpu-first')
  def test_cpu_first(self):self.exercise('cpu-first')
  def test_failure_cleanup(self):self.exercise('simultaneous',True)

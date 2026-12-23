@@ -36,7 +36,7 @@ def method_contract(folder, config, legacy_ast=False):
 
 
 
-def measurement_contract(folder, route, codec=None):
+def measurement_contract(folder, route, codec=None, workload=False):
     selected = {"autoselect.py": {"measure"}} if route == "CPU-CPU" else {
         "autoselect_gpu.py": {"measure", "batch_sizes"}}
     selected["measurement_worker.py"] = {"sample_groups", "sampled_measure", "worker"}
@@ -53,6 +53,9 @@ def measurement_contract(folder, route, codec=None):
         tree = CodecHook().visit(ast.parse((Path(folder) / name).read_text(encoding="utf-8")))
         result[name] = [ast.dump(node, include_attributes=False) for node in tree.body
                         if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in functions]
+    if workload and route != "CPU-CPU":
+        result["workload"] = [(Path(folder) / "preprocess_workload.py").read_text(),
+                              (Path(folder).parent / "compression_framework/gpu_workload.py").read_text()]
     return digest(result)
 
 def baseline_contract(baseline, row):
@@ -211,7 +214,7 @@ def prepare(database, args, manifest, rows, route_name, configs):
                         scope=scope, count=sampling if scope == "small" else None,
                         version="stratified-four-groups-v1"
                     )
-                    measurement = measurement_contract(Path(__file__).parent, route_name, codec)
+                    measurement = measurement_contract(Path(__file__).parent, route_name, codec, bool(row.get("workload_bytes")))
                     memory_policy = "synchronized-warmup-release-v1" if (
                         codec == "splitzip" and route_name != "CPU-CPU"
                     ) else None
@@ -269,10 +272,10 @@ def check_report(run_dir, baseline):
         if key not in preprocessors:
             preprocessors[key] = method_contract(folder, config, legacy_ast=legacy)
         return preprocessors[key]
-    def measurement(route, codec):
-        key = route, codec
+    def measurement(route, codec, workload):
+        key = route, codec, workload
         if key not in measurements:
-            measurements[key] = measurement_contract(folder, route, codec)
+            measurements[key] = measurement_contract(folder, route, codec, workload)
         return measurements[key]
     for table in Path(run_dir).glob("*/*/table.json"):
         route, dataset = table.parent.parent.name, table.parent.name
@@ -299,7 +302,7 @@ def check_report(run_dir, baseline):
                 if saved_method.get("preprocessing") != preprocessing(item["config"]):
                     if saved_method.get("preprocessing") != preprocessing(item["config"], legacy=True):
                         raise ValueError(f"Preprocessing changed for {key}; run autoselect first")
-                if saved_method.get("measurement") != measurement(route, item["codec"]):
+                if saved_method.get("measurement") != measurement(route, item["codec"], bool(row.get("workload_bytes"))):
                     raise ValueError(f"Measurement changed for {key}; run autoselect first")
                 expected_memory = "synchronized-warmup-release-v1" if (
                     item["codec"] == "splitzip" and route != "CPU-CPU") else None

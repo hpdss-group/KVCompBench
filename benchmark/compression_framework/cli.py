@@ -34,7 +34,7 @@ def settings(path):
     for section in config.sections():
         if section.startswith('dataset:'):
             name=section.split(':',1)[1]
-            if Path(name).name!=name or not name.endswith('.pt') or set(config[section])-{'layout','axes','page_tokens','kv_semantics','dtype','native_kv','component_page_tokens'}:raise ValueError('Invalid dataset section: '+section)
+            if Path(name).name!=name or not name.endswith('.pt') or set(config[section])-{'layout','axes','page_tokens','kv_semantics','dtype','native_kv','native_format','component','stage','component_page_tokens'}:raise ValueError('Invalid dataset section: '+section)
             continue
         if section not in allowed or (allowed[section] is not None and set(config[section])-allowed[section]):raise ValueError('Unknown configuration section or key: '+section)
         if section=='benchmark_datasets':

@@ -10,7 +10,9 @@ show/
     results.json
 ```
 
-`results.json` contains both measurements and input provenance, so no separate dataset description file is required. The site build discovers experiment directories and sorts them by path. The viewer opens the first preprocessing result by default when one exists, falling back to the first published result; this keeps the exploration heatmap visible without changing the experiment order. A local browser import uses the same viewer.
+`results.json` contains both measurements and input provenance, so no separate dataset description file is required. The site build discovers experiment directories and sorts them by path. A local browser import uses the same viewer.
+
+To choose the report that opens on startup, put its directory path relative to `show/` on one line in `show/default.txt` (for example, `Token-KV-RTX5090-preprocessing`) and rebuild the site. Use forward slashes for nested directories. This setting preserves the list order. If the file is missing, empty, or names an unpublished experiment, the viewer opens the first preprocessing report, or the first available report if none use preprocessing.
 
 ```bash
 python scripts/build_report_site.py

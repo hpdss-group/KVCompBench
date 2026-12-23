@@ -72,11 +72,11 @@ The legacy `run`, `autoselect`, and `cli` entry points have been removed.
 | Collection | KV representation | Files | Size |
 |---|---|---:|---:|
 | [KVCompBench-input](https://huggingface.co/datasets/AF936/KVCompBench-KV/tree/main/KVCompBench-input) · Qwen3-32B and DeepSeek-V4-Flash | BF16 and scaled FP8 (E4M3FN, E5M2) | 6 | 4.38 GiB |
-| [SCNet-DCU](https://huggingface.co/datasets/AF936/KVCompBench-KV/tree/main/SCNet-DCU-full-attention-KV-cache) · four Qwen3.8 and two DeepSeek V4.1 Flash configurations | Dense BF16 and native KV snapshots | 120 | 355.72 GiB |
+| [SCNet-DCU](https://huggingface.co/datasets/AF936/KVCompBench-KV/tree/main/SCNet-DCU-full-attention-KV-cache) · four Qwen3.8, three GLM-5.3-Flash, two DeepSeek V4.1 Flash and one Hy4 configuration | Dense BF16, BF16 MLA latents and native KV snapshots | 200 | 487.16 GiB |
 
-The original inputs come from SQuAD. Each of the six SCNet-DCU configurations includes 20 samples spanning WildChat, LiveCodeBench, and two LongBench-v2 tasks (single-document QA and code repository understanding).
+The original inputs come from SQuAD. Each of the ten SCNet-DCU configurations includes 20 samples spanning WildChat, LiveCodeBench, and two LongBench-v2 tasks (single-document QA and code repository understanding).
 
-**SCNet-DCU downloads.** Use the same commands for Qwen3.8 and DeepSeek V4.1 Flash. Select the entire collection, a model directory or a single file. Directory downloads include the relevant READMEs and manifest. A file selection downloads only that file.
+**SCNet-DCU downloads.** Use the same commands for Qwen3.8, GLM-5.3-Flash, Hy4 and DeepSeek V4.1 Flash. Select the entire collection, a model directory or a single file. Directory downloads include the relevant READMEs and manifest. A file selection downloads only that file.
 
 If an earlier release left outdated metadata in your input directory, review the reported differences before using `--force`. This replaces mismatched files in the selection after verification and reuses files that already match.
 
@@ -118,14 +118,17 @@ python3 kvbench.py data list --hf-path SCNet-DCU-full-attention-KV-cache/Qwen3.8
 
 ### Download a Complete Dataset
 
-Choose one command. **The full SCNet-DCU collection requires 355.72 GiB.** To change the destination, append `--output /path/to/input`.
+Choose one command. **The full SCNet-DCU collection requires 487.16 GiB.** To change the destination, append `--output /path/to/input`.
 
 ```bash
 # Original BF16 and FP8 tensors (4.38 GiB)
 python3 kvbench.py data download --hf-path KVCompBench-input
 
-# All 120 samples across six DeepSeek and Qwen configurations (355.72 GiB)
+# All 200 samples across ten DeepSeek, GLM, Hy4 and Qwen configurations (487.16 GiB)
 python3 kvbench.py data download --hf-path SCNet-DCU-full-attention-KV-cache
+
+# Hy4 BF16 MLA cache (20 samples, 111.94 GiB)
+python3 kvbench.py data download --hf-path SCNet-DCU-full-attention-KV-cache/Hy4-Channel-INT4-w4a8
 ```
 
 ### Download a Specific Model
