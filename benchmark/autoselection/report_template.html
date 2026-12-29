@@ -2,7 +2,13 @@
 <title>Lossless KV Cache Benchmark and Configuration Selection</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400..700&display=swap">
 <style>
-label.field:has(#dataset){display:none}
+.input-nav{display:flex;align-items:center;gap:8px;margin:12px 0}
+.input-nav button{border:1px solid #dfe3f4;background:#f3f4fb;color:#494681;border-radius:10px;width:36px;height:36px;font-size:18px;cursor:pointer}
+.input-nav button:disabled{opacity:.4;cursor:default}
+.input-picker{position:relative;flex:1;min-width:0;padding:9px 32px 9px 12px;border:1px solid #dfe3f4;border-radius:12px;background:#f8f9ff}
+.input-picker:after{content:'▾';position:absolute;right:12px;top:calc(50% - 10px);pointer-events:none}
+.input-picker:focus-within{outline:2px solid #706bac}
+#dataset{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 [hidden]{display:none!important}
 :root{color-scheme:light;--ink:#0f172a;--muted:#64748b;--line:#e6e8ee;--bg:#f5f6f8;--font:"Noto Sans SC",sans-serif;font-family:var(--font)}
 *{box-sizing:border-box}
@@ -69,6 +75,7 @@ footer a:hover{text-decoration:underline}
 .fixed table{table-layout:fixed;width:max-content;border-spacing:3px}
 .fixed th,.fixed td{width:92px;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:5px;padding:6px 5px}
 .fixed thead th:first-child,.fixed tbody th{width:248px;max-width:248px;text-align:left;background:#fff;position:sticky;left:0;z-index:1}
+.fixed tbody th{white-space:normal;overflow-wrap:anywhere}
 .result-table .empty{background:#f1f5f9;color:#64748b}
 #dataset-table{overflow:auto;border:1px solid var(--line);border-radius:14px}
 #dataset-table table{width:100%;min-width:850px;border-collapse:separate;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums;table-layout:fixed}
@@ -86,9 +93,33 @@ footer a:hover{text-decoration:underline}
 #dataset-table th:nth-child(7),#dataset-table td:nth-child(7){width:9%}
 #dataset-table tbody tr:last-child td{border-bottom:0}
 .dataset-input{display:block;color:#172033;font-size:13.5px;line-height:1.35;overflow-wrap:anywhere}
-.dataset-meta{display:block;margin-top:3px;color:#7a8799;font-size:12px;line-height:1.35}
+.fixed table:has(.dataset-input) th:first-child{width:min(400px,55vw);max-width:min(400px,55vw)}
+.dataset-meta{display:block;font-weight:400;margin-top:3px;color:#7a8799;font-size:12px;line-height:1.35}
 .detail-link{border:1px solid #d9def8;border-radius:8px;padding:5px 9px;background:#f2f4ff;color:#4338ca;font:650 12px/1 inherit;cursor:pointer}
 .detail-link:hover{background:#e8ebff}
+#datasets-section{margin-top:8px;font-size:13px}
+#datasets-section>summary{cursor:pointer;color:#475569;font-weight:600}
+#dataset-table{max-height:45vh}
+#compare{margin:12px 0;font-size:13px;color:var(--muted)}
+#compare button,#compare summary{cursor:pointer;border:1px solid #dfe3f4;border-radius:8px;background:#f6f7fc;color:#474775;padding:6px 10px;font:inherit}
+#compare button:disabled{opacity:.55}
+#compare button[aria-pressed=true],#picked:not(:disabled){background:#706bac;color:white}
+#compare summary{width:fit-content}
+#compare .tools{gap:6px;margin:8px 0}
+#facets strong{min-width:100px}
+#native-table input{float:left;margin:2px 7px 10px 0;accent-color:#706bac}
+#native-table th:has(input:checked){background:#eef2ff}
+#native-table .fixed{max-height:68vh}
+#native-table table{border-spacing:2px;font-size:12px}
+#native-table th,#native-table td{padding:3px 4px;width:64px;max-width:64px;border-radius:3px}
+#native-table th:first-child{width:min(330px,43vw);max-width:min(330px,43vw)}
+#native-table thead th{white-space:normal;overflow-wrap:anywhere;line-height:1.15;padding-block:6px;box-shadow:0 2px 0 #e6e8ee}
+#native-table thead th:first-child{z-index:3}
+#native-table .dataset-input{font-size:12px;line-height:1.2;font-weight:600}
+#native-table .dataset-meta{font-size:11px;line-height:1.15;margin-top:1px}
+#native-table .empty{white-space:normal;overflow-wrap:anywhere;font-size:10px}
+#native-table tbody tr:hover th{background:#eef2ff}
+#native-table tbody tr:hover td{box-shadow:inset 0 0 0 1px #706bac}
 #dataset-details{display:grid;gap:10px;margin-top:12px}
 details.collection{border:1px solid var(--line);border-radius:14px;background:#fbfcfe}
 details.collection>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;cursor:pointer;color:#172033;font-weight:650;list-style:none}
@@ -116,36 +147,69 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 @media(max-width:900px){.section-head{flex-direction:column;align-items:flex-start}.page-head{flex-direction:column;align-items:flex-start}.fact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){main{padding:16px}h1{font-size:24px}.chart{height:360px}.legend-row{max-height:96px;overflow:auto}}
 .report-link{display:inline-flex;align-items:center;padding:9px 14px;border:1px solid #dcdcf0;border-radius:10px;background:#f3f4fb;color:#514b91;text-decoration:none;font-weight:600;white-space:nowrap}.report-link:hover{background:#e9e9f7}.report-link:focus-visible{outline:2px solid #6e6caf;outline-offset:3px}
+.metrics{margin-top:12px;font-size:14px;color:#475569;line-height:1.55}
+.metrics p{margin:8px 0}
 </style>
 <main>
 <header class="page-head">
 <div><p class="eyebrow">KVCompBench</p><h1>Lossless KV Cache Benchmark and Configuration Selection</h1><p class="sub">Compare lossless compression ratios and throughput across datasets, execution paths and preprocessing methods, with Pareto frontiers.</p></div><a class="pill" href="https://github.com/AF936/KVCompBench" target="_blank" rel="noopener">GitHub repository</a>
 </header>
-<section id="datasets-section">
-<div class="section-head">
-<div><h2>Input datasets</h2><p class="sub">Select an input to filter the charts. Expand its source information for the README, hardware and codec versions.</p></div>
-</div>
-<div id="dataset-table"></div>
-<div id="dataset-details"></div>
-</section>
+
 <section>
 <div class="section-head">
 <div><h2>Compression ratio and throughput</h2><p class="sub">Higher compression ratios and throughput are better. Throughput uses a logarithmic scale. The shaded region exceeds geometric mean throughput and median compression ratio.</p></div>
 <div class="route-switch" id="route-switch" role="group" aria-label="Execution path"></div>
 <select id="route" hidden></select>
 </div>
-<div class="tools"><label class="field">Dataset<select id="dataset"></select></label><label class="field" id="config-field">Preprocessing<select id="config"></select></label><label class="check" id="gains-field"><input id="gains" type="checkbox" checked>Show improvements only</label><span class="pill" id="pareto-count" title="Visible / all full-input measurements for this path"></span></div>
+<p id="merged-note" class="sub" hidden>Component view is under Measurements → Filter inputs and codecs. Merged combines DeepSeek’s five main components or Hy4 KV and BF16 RoPE. Draft is hidden. Packed KV stays separate. Throughput assumes serial processing.</p>
+<div class="input-nav">
+<button type="button" id="prev-input" aria-label="Previous input" title="Previous input">↑</button>
+<div class="input-picker"><div id="current-input" aria-live="polite"></div><select id="dataset" aria-label="Model and dataset"></select></div>
+<button type="button" id="next-input" aria-label="Next input" title="Next input">↓</button>
+</div>
+<details id="datasets-section">
+<summary>All inputs</summary>
+<div id="dataset-table"></div>
+</details>
+<div id="dataset-details"></div>
+<div class="tools"><label class="field" id="config-field">Preprocessing<select id="config"></select></label><label class="check" id="gains-field"><input id="gains" type="checkbox" checked>Show improvements only</label><span class="pill" id="pareto-count" title="Visible / all full-input measurements for this path"></span></div>
 <div class="legend-row" id="pareto-legend"></div>
 <div id="pareto" class="chart"></div>
 <p class="hint">Click a legend item to toggle a codec; double-click to isolate it.</p>
+<details class="metrics">
+<summary>Formulas for compression ratio and throughput</summary>
+<p><b>Compression ratio = B / C</b>, where B is the original byte count and C is the compressed byte count.</p>
+<p>Encode and decode rates use original bytes and elapsed seconds. E = B / (10⁹ × encode time) and D = B / (10⁹ × decode time), in GB/s.</p>
+<p><b>Weighted throughput = 1 / (α / E + (1 − α) / D)</b>. The encode weight α is 0.5 in the core experiments, giving equal weight to encoding and decoding. Measurements uses the same definitions.</p>
+</details>
 <div id="tip" class="aa-tip" hidden></div>
 </section>
 <section id="benchmark-details">
 <div class="section-head">
-<div><h2>Measurements</h2><p class="sub">Darker cells indicate higher values within each execution path. Hover for measurement details.</p></div>
+<div><h2>Measurements</h2><p class="sub">Scroll within each table to keep codec names visible. Hover for measurement details.</p></div>
 <div class="tools"><span class="switch-label">Decoder</span><div class="route-switch" id="decoder-switch" role="group" aria-label="Decoder"></div><select id="native-decoder" hidden><option value="CPU">CPU</option><option value="GPU">GPU</option></select><span class="switch-label">Metric</span><div class="route-switch" id="metric-switch" role="group" aria-label="Metric"></div><select id="native-metric" hidden><option value="cr">Compression ratio</option><option value="enc">Encode</option><option value="dec">Decode</option><option value="tp">Weighted</option></select></div>
 </div>
+<div id="compare">
+<details><summary id="filter-count">Filter inputs and codecs</summary><div id="facets"></div></details>
+<div class="tools"><button id="picked" disabled>Compare selected</button>
+<select id="quick" aria-label="Compare by"><option value="">Compare by…</option><option value="model">Model</option><option value="precision">Precision</option><option value="method">Online vs offline</option><option value="category">Dataset</option></select>
+<button id="reset-inputs">Reset</button><span id="reference"></span></div></div>
 <div id="native-table"></div>
+</section>
+<section id="tradeoff" hidden>
+<div class="section-head"><h2>Offline FP8 quality and storage</h2><select id="trade-sample" aria-label="Quantization sample"></select></div>
+<p class="sub">Higher SQNR means less quantization error. Shorter storage bars use fewer bytes per token. Percentages show savings over BF16 compressed with the same codec.</p>
+<div id="trade-plots" style="display:flex;flex-wrap:wrap;gap:16px">
+ <div style="flex:1 1 310px;min-width:0"><h3>Quantization quality</h3><div id="quality"></div></div>
+ <div style="flex:1.5 1 440px;min-width:0"><div class="section-head"><h3>Compressed storage</h3><select id="trade-model" aria-label="Storage model"></select></div><div id="storage"></div></div>
+</div>
+<details class="metrics">
+<summary>Formulas for quantization quality and storage</summary>
+<p><b>SQNR = 10 log<sub>10</sub>(Σ xᵢ² / Σ (xᵢ − yᵢ)²) dB</b>. Compare each original BF16 value xᵢ with its reconstruction yᵢ after FP8 quantization and dequantization. Higher is better.</p>
+<p><b>S = total compressed bytes / token count</b>. Shorter bars mean lower storage per token.</p>
+<p><b>Savings = (1 − S<sub>FP8</sub> / S<sub>BF16</sub>) × 100%</b>. Each label compares the same model, sample and codec. A 45% saving means FP8 uses 55% of the compressed BF16 storage.</p>
+</details>
+<p class="sub">SQNR covers quantized values only. Storage includes scales and Hy4’s unchanged BF16 RoPE. nvCOMP ANS uses GPU-GPU. Other codecs use CPU-CPU.</p>
 </section>
 <section id="prep-section">
 <div class="section-head">
@@ -167,6 +231,75 @@ details summary{cursor:pointer;color:#3730a3;font-weight:600}
 <script src="plotly.min.js"></script><script>
 const report=__REPORT_DATA__;
 const RAW_ONLY=report.raw_only===true;
+function componentTotals(data){
+ const names=['dsv4_swa_kv','c1_kv','c1_indexer','c2_kv','c2_indexer'];
+ const samples=new Map(),totals=[],bundles=[];
+ const keyOf=d=>JSON.stringify([d.comparison_source,d.original_id||d.id]);
+ const byInput=new Map(data.datasets.map(d=>[keyOf(d),d]));
+ for(const d of data.datasets||[]){
+  if(/^Hy4/i.test(d.model||inputFileName(d))&&/E4M3|E5M2/i.test(inputFormat(d))){
+   const rope=byInput.get(JSON.stringify([d.comparison_source,(d.original_id||d.id)+'__mla_rope']));
+   if(rope&&inputFormat(rope)==='BF16')bundles.push([d,rope]);
+  }
+  if(d.page_format!=='deepseek-native-page-v1')continue;
+  const match=(d.original_id||d.id).match(/^(.+)__([^/]+)$/);
+  if(!match||!names.includes(match[2]))continue;
+  const key=JSON.stringify([d.comparison_source,match[1]]);
+  if(!samples.has(key))samples.set(key,new Map());
+  samples.get(key).set(match[2],d);
+ }
+ for(const parts of samples.values()){
+  if(parts.size!==names.length)continue;
+  bundles.push(names.map(n=>parts.get(n)));
+ }
+ for(const items of bundles){
+  const first=items[0],id=first.id+'::main',hy4=items.length===2;
+  const sum=(rows,fn)=>rows.reduce((s,x)=>s+fn(x),0);
+  const groups=[];
+  for(const route of first.routes){
+   const sets=items.map(d=>data.groups.find(g=>g.dataset===d.id&&g.route===route)?.points||[]);
+   const points=[];
+   for(const p of sets[0]){
+    const rows=sets.map(set=>set.find(q=>q.codec===p.codec&&q.config==='native'&&q.scope==='full'));
+    if(!rows.every(q=>q&&q.measured_bytes>0&&q.enc>0&&q.dec>0&&q.cr>0))continue;
+    const bytes=sum(rows,q=>q.measured_bytes);
+    const rate=k=>bytes/sum(rows,q=>q.measured_bytes/q[k]);
+    points.push({codec:p.codec,config:'native',scope:'full',cr:rate('cr'),enc:rate('enc'),dec:rate('dec'),tp:rate('tp'),
+     measured_bytes:bytes,measured_pages:sum(rows,q=>q.measured_pages),calibration_pages:sum(rows,q=>q.calibration_pages||0)});
+   }
+   if(points.length)groups.push({dataset:id,route,points});
+  }
+  if(!groups.length)continue;
+  const component=hy4?'KV + RoPE':'Main (5 components)';
+  const label=inputFileName(first).replace(/__dsv4_swa_kv.*$/,'')+' · '+component;
+  const comparison={...first.input_collection?.comparison,...first.comparison,component};
+  if(hy4){
+   const fields=comparisonFields(first);
+   comparison.precision=fields.precision;
+   comparison.quantization=fields.method==='Unknown'&&/FP8-online/i.test(first.original_id||first.id)?'Online':fields.method;
+  }
+  else Object.assign(comparison,{precision:'Native mixed',quantization:'Native'});
+  const item={id,display_name:label,comparison_source:first.comparison_source,model:first.model,
+   comparison,quantization_origin:first.quantization_origin,component_count:items.length,
+   dtype_label:hy4?inputFormat(first)+' + BF16':'Native mixed',layout:'Serial estimate',pages:sum(items,d=>d.pages),bytes:sum(items,d=>d.bytes),routes:groups.map(g=>g.route)};
+  totals.push({item,groups,items});
+ }
+ return totals;
+}
+const totals=RAW_ONLY?componentTotals(report):[];
+const originalGroups=report.groups,originalInputs=report.datasets||[];
+const componentIds=new Set(totals.flatMap(t=>t.items.map(d=>d.id)));
+let individual=false;
+function setComponentView(split){
+ individual=split;
+ document.getElementById('merged-note').hidden=split;
+ report.groups=split?originalGroups:originalGroups.filter(g=>!componentIds.has(g.dataset)).concat(totals.flatMap(t=>t.groups));
+ report.datasets=split?originalInputs:originalInputs.filter(d=>!componentIds.has(d.id)).concat(totals.map(t=>t.item));
+}
+if(totals.length){
+ for(const d of originalInputs)if(/__draft_dsv4_swa_kv$/.test(d.original_id||d.id))componentIds.add(d.id);
+ setComponentView(false);
+}
 const DATASETS=new Map((report.datasets||[]).map(d=>[d.id,d]));
 const el=id=>document.getElementById(id);
 const escapeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -197,7 +330,7 @@ function prettyStem(stem){
  const known={bz2:'bzip2',gzip:'gzip',lz4:'LZ4',lzma:'LZMA',snappy:'Snappy',zlib:'zlib',identity:'Identity',openzl:'OpenZL',zipnn:'ZipNN',huff0:'Huff0',fse:'FSE','delta-zstd':'Delta Zstd',streamvbyte:'StreamVByte',splitzip:'SplitZip'};
  if(known[stem])return known[stem];
  if(stem.startsWith('nvcomp-')){const rest=stem.slice(7);const nv={ans:'ANS',bitcomp:'Bitcomp',cascaded:'Cascade',deflate:'Deflate',gdeflate:'GDeflate',gzip:'gzip',lz4:'LZ4',snappy:'Snappy',zstd:'Zstd'};return 'nv '+(nv[rest]||rest);}
- if(stem.startsWith('lc-')){const rest=stem.slice(3);const lc={'bit2-rle':'bit2','bit4-rle':'bit4',search:'search','tupl4-rre-clog':'tupl4'};return 'LC '+(lc[rest]||rest);}
+ if(stem.startsWith('lc-')){const rest=stem.slice(3);const lc={'bit2-rle':'bit2','bit4-rle':'bit4',search:'Search','tupl4-rre-clog':'tupl4'};return 'LC '+(lc[rest]||rest);}
  return stem;
 }
 function variantMark(name){if(/^loomkv(?:-|$)/i.test(name))return '';if(/-cpu-gpu$/.test(name))return '·double-';if(/-gpu$/.test(name))return '·G';if(/-cpu$/.test(name))return '·C';return '';}
@@ -206,6 +339,7 @@ const options=(id,values)=>{el(id).replaceChildren(...values.map(value=>new Opti
 function humanBytes(value){const n=Number(value)||0;if(n>=1073741824)return (n/1073741824).toFixed(2)+' GiB';if(n>=1048576)return (n/1048576).toFixed(1)+' MiB';if(n>=1024)return (n/1024).toFixed(1)+' KiB';return n+' B';}
 function datasetLabel(name){
  const meta=DATASETS.get(name);
+ if(meta?.layout==='Serial estimate')return meta.display_name;
  if(meta)return (meta.comparison_source?meta.comparison_source+' · ':'')+(meta.input_collection?.name ? meta.input_collection.name+' / '+(meta.input_collection.file||meta.input_file||meta.original_id||name).split('/').pop() : (meta.display_name||meta.model||meta.original_id||name))+' · '+meta.dtype_label+' · '+(meta.layout==='raw_bundle'?humanBytes(meta.block_bytes)+'/page':(meta.page_tokens||meta.page_tokens_config||'?')+' tok/'+humanBytes(meta.block_bytes));
  return String(name);
 }
@@ -275,10 +409,14 @@ function renderTable(id,rows,columns,lookup,metric,gain,corner,heatmap=false){
  }
  const table=document.createElement('table');node.appendChild(table);
  const header=table.createTHead().insertRow();
- [{label:corner||'Configuration / input',title:''},...cols].forEach(col=>{const th=document.createElement('th');th.textContent=col.label;th.title=col.title||col.label;header.appendChild(th);});
+ [{label:corner||'Input',title:''},...cols].forEach(col=>{const th=document.createElement('th');th.textContent=col.label;th.title=col.title||col.label;header.appendChild(th);});
  const body=table.createTBody();
  rows.forEach(row=>{
-  const tr=body.insertRow(),th=document.createElement('th');th.textContent=rowLabel(row);th.title=row;tr.appendChild(th);
+  const tr=body.insertRow(),th=document.createElement('th');const item=DATASETS.get(row);
+  if(item){
+   comparisonLabel(th,item);
+  }else th.textContent=rowLabel(row);
+  th.title=item?[inputs.get(row).path,inputs.get(row).dataset,datasetLabel(row)].filter(Boolean).join('\n'):row;tr.appendChild(th);
   cols.forEach(col=>{
    const td=tr.insertCell(),point=lookup(row,col.key);
    if(point&&!point.status&&gain&&!Number.isFinite(point.gain)){td.textContent='No baseline';td.className='empty';return;}
@@ -295,18 +433,119 @@ function renderTable(id,rows,columns,lookup,metric,gain,corner,heatmap=false){
   });
  });
 }
+function comparisonFields(d){
+ const path=String(d.input_file||d.input_collection?.file||inputFileName(d)).replaceAll('\\','/');
+ const meta=d.input_metadata||{}, saved=d.input_collection?.comparison||{}, patch=d.comparison||{};
+ const name=inputFileName(d),sample=String(patch.sample||saved.sample||meta.sample_id||name);
+ const match=sample.match(/(CHAT|CODE|DOC|REPO)-(\d+)/i)||name.match(/(CHAT|CODE|DOC|REPO)-(\d+)/i);
+ const origin=String(d.quantization_origin||'');
+ const folder=path.match(/(?:^|\/)(FP8-online|FP8-offline|BF16|DeepSeek-NativeMixed)\/([^/]+)\//i);
+ const hint=patch.encoding||saved.encoding||folder?.[1]||'';
+ const method=patch.quantization||(/native_nope_plus_offline_rope/.test(origin)?'Offline RoPE':
+  /requantized|offline/i.test(origin)?'Offline':/online/i.test(origin)?'Online':/^native/.test(origin)?'Native':'')||
+  saved.quantization||(/online/i.test(hint)?'Online':/offline/i.test(hint)?'Offline':/^(BF16|DeepSeek-NativeMixed)$/i.test(hint)?'Native':'Unknown');
+ const precision=String(patch.precision||inputFormat(d)||saved.precision||'Unknown');
+ const model=String(patch.model||folder?.[2]||meta.model||d.model||saved.model||name.match(/^(DeepSeek|Qwen|GLM|Hy4)/i)?.[0]||'Unknown').replace(/-FP8-E[45]M[32]$/i,'');
+ const dataset=patch.dataset||meta.dataset||saved.dataset||'';
+ const category=patch.category||meta.category||saved.category||match?.[1]?.toUpperCase()||dataset||'Unknown';
+ const number=patch.sample_id||saved.sample_id||match?.[2]||meta.sample_id||'';
+ const component=patch.component||meta.component||saved.component||name.match(/__([^/]+)\.pt$/)?.[1]||d.layout||'Unknown';
+ return {model,category,dataset,number,precision:precision.replace(/^FP8 \((E4M3|E5M2)\)$/,'$1'),method,component,path};
+}
+const inputs=new Map([...DATASETS].map(([key,d])=>[key,comparisonFields(d)]));
+const chosen=new Set(),filters=new Map();
+let selectedOnly=false;
+function referenceInput(){return inputs.get(chosen.values().next().value||el('dataset').value);}
+function buildFilters(){
+ const dimensions={model:'Model',category:'Dataset',precision:'Precision',method:'Quantization',component:'Component',codec:'Codec'};
+ for(const [key,label] of Object.entries(dimensions)){
+  const row=document.createElement('div'),title=document.createElement('strong');
+  row.className='tools';title.textContent=label;row.append(title);
+  if(key==='component'&&totals.length){
+   const view=document.createElement('div');
+   view.className='tools';
+   view.innerHTML='<strong>Component view</strong>';
+   for(const split of [false,true]){
+    const button=document.createElement('button');
+    button.textContent=split?'Individual':'Merged';
+    button.setAttribute('aria-pressed',String(split===individual));
+    button.onclick=()=>{if(split!==individual)changeComponentView(split);};
+    view.append(button);
+   }
+   el('facets').append(view);
+  }
+  const active=new Set();filters.set(key,active);
+  const values=key==='codec'?[...new Set(report.groups.map(g=>g.route))].flatMap(routeCodecs):[...inputs.values()].map(m=>m[key]);
+  for(const value of [...new Set(values)].sort()){
+   const b=document.createElement('button');b.textContent=value;b.dataset.key=key;
+   b.onclick=()=>{active.has(value)?active.delete(value):active.add(value);if(key!=='codec')selectedOnly=false;renderNativeTables();};
+   row.append(b);
+  }
+  el('facets').append(row);
+ }
+ el('picked').onclick=()=>{selectedOnly=!selectedOnly;renderNativeTables();};
+ el('reset-inputs').onclick=()=>{chosen.clear();selectedOnly=false;filters.forEach(s=>s.clear());renderNativeTables();};
+ el('quick').onchange=()=>{
+  const mode=el('quick').value,ref=referenceInput();
+  if(!mode||!ref)return;
+  selectedOnly=false;
+  for(const [key,set] of filters){
+   if(key==='codec')continue;
+   set.clear();
+   if(key==='method'&&mode==='method'){set.add('Online');set.add('Offline');}
+   else if(key!==mode&&!(mode==='precision'&&key==='method'))set.add(ref[key]);
+  }
+  el('quick').value='';renderNativeTables();
+ };
+}
+function matchesInput(key){
+ const m=inputs.get(key);
+ return selectedOnly?chosen.has(key):[...filters].every(([field,set])=>field==='codec'||!set.size||set.has(m?.[field]));
+}
+function updateSelection(){
+ const b=el('picked'),ref=referenceInput();
+ el('reference').textContent=ref?'Compare from '+[ref.model,ref.category,ref.precision,ref.component].join(' · '):'';
+ b.disabled=!chosen.size&&!selectedOnly;
+ b.textContent=selectedOnly?'Back to filters':'Compare selected ('+chosen.size+')';
+ document.querySelectorAll('#native-table input[type=checkbox]').forEach(box=>{box.checked=chosen.has(box.value);});
+}
+function comparisonLabel(th,item){
+ const m=inputs.get(item.id),box=document.createElement('input');
+ box.type='checkbox';box.value=item.id;box.setAttribute('aria-label','Select '+m.path);
+ box.onchange=()=>{
+  box.checked?chosen.add(item.id):chosen.delete(item.id);
+  if(selectedOnly){if(!chosen.size)selectedOnly=false;renderNativeTables();}else updateSelection();
+ };
+ const title=document.createElement('strong'),info=document.createElement('span');
+ title.className='dataset-input';info.className='dataset-meta';
+ const model=m.model.replace(/-Channel-INT4-w4a8$/,'');
+ title.textContent=m.model==='Unknown'||m.category==='Unknown'?inputFileName(item):
+  [model,m.category+(m.number?'-'+m.number:''),m.component==='KV'?'':m.component].filter(Boolean).join(' · ');
+ info.textContent=[item.comparison_source,m.precision,m.method,'RAW',item.page_tokens&&item.page_tokens+' tok/page'].filter(Boolean).join(' · ');
+ th.append(box,title,info);
+}
 function renderNativeTables(){
  const root=el('native-table');root.replaceChildren();
+ const visible=new Set(),codecFilter=filters.get('codec');
+ el('facets').querySelectorAll('button[data-key]').forEach(b=>b.setAttribute('aria-pressed',String(filters.get(b.dataset.key).has(b.textContent))));
  const paths=[...new Set(report.groups.map(g=>g.route))].filter(route=>route.split('-').pop()===el('native-decoder').value);
  paths.forEach((route,index)=>{
-  const groups=report.groups.filter(g=>g.route===route&&(report.sources||g.points.some(p=>p.config==='native')));
-  if(!groups.length)return;
+  const groups=report.groups.filter(g=>matchesInput(g.dataset)&&g.route===route&&(report.sources||g.points.some(p=>p.config==='native')));
+  if(!groups.length||!routeCodecs(route).some(c=>!codecFilter.size||codecFilter.has(c)))return;
+  groups.forEach(g=>visible.add(g.dataset));
+  if(selectedOnly){
+   const order=[...chosen];
+   groups.sort((a,b)=>order.indexOf(a.dataset)-order.indexOf(b.dataset));
+  }
   const heading=document.createElement('h3');heading.textContent=route;root.appendChild(heading);
   const holder=document.createElement('div');holder.id='native-path-'+index;holder.className='result-table fixed';root.appendChild(holder);
   const gpu=el('native-decoder').value==='GPU';
-  const codecs=routeCodecs(route).sort((a,b)=>(gpu&&/tupl4/i.test(a))-(gpu&&/tupl4/i.test(b))||a.localeCompare(b));
+  const codecs=routeCodecs(route).filter(c=>!codecFilter.size||codecFilter.has(c)).sort((a,b)=>(gpu&&/tupl4/i.test(a))-(gpu&&/tupl4/i.test(b))||a.localeCompare(b));
   renderTable(holder.id,groups.map(g=>g.dataset),codecs.map(codec=>({key:codec,label:codecLabel(codec,codecs),title:codec})),(dataset,codec)=>{const point=measuredCell(groups.find(g=>g.dataset===dataset),codec,'native','full');return point?{...point,route}:null;},el('native-metric').value,false,undefined,true);
  });
+ if(!visible.size)root.textContent='No measurements match. Change decoder or reset filters.';
+ el('filter-count').textContent='Filter inputs and codecs · '+visible.size+' / '+inputs.size+' inputs · '+(codecFilter.size||'All')+' codecs';
+ updateSelection();
 }
 function chooseKnee(points){if(!points.length)return null;let best=-Infinity;const front=points.slice().sort((a,b)=>b.tp-a.tp||b.cr-a.cr).filter(p=>{if(p.cr>best){best=p.cr;return true;}return false;});if(front.length<3)return front[0];const lo=front[front.length-1],hi=front[0],dx=hi.tp-lo.tp,dy=lo.cr-hi.cr;if(!dx||!dy)return front[0];return front.reduce((a,b)=>((b.tp-lo.tp)/dx+(b.cr-hi.cr)/dy)>((a.tp-lo.tp)/dx+(a.cr-hi.cr)/dy)?b:a);}
 function clipCell(text,title){const cell=document.createElement('td');cell.textContent=text;cell.title=title||text;return cell;}
@@ -365,7 +604,25 @@ function renderPreprocessingTables(){
  renderPrepHeat();
 }
 function emptyChart(id,text){Plotly.react(id,[],{...baseLayout(),annotations:[{text,xref:'paper',yref:'paper',x:.5,y:.5,showarrow:false,font:{size:14,color:'#64748b'}}],xaxis:{visible:false},yaxis:{visible:false}},plotConfig);}
+for(const [id,step] of [['prev-input',-1],['next-input',1]]){
+ el(id).onclick=()=>{
+  const select=el('dataset');
+  select.selectedIndex+=step;
+  select.dispatchEvent(new Event('change'));
+ };
+}
 function draw(){
+ updateSelection();
+ const select=el('dataset'),current=el('current-input'),item=DATASETS.get(select.value);
+ el('prev-input').disabled=select.selectedIndex<=0;
+ el('next-input').disabled=select.selectedIndex>=select.options.length-1;
+ current.replaceChildren();
+ if(item){
+  renderDatasetName(current,item,RAW_ONLY);
+  const info=[item.pages&&item.pages+' pages',item.bytes&&humanBytes(item.bytes),item.block_bytes&&humanBytes(item.block_bytes)+'/page'].filter(Boolean);
+  if(info.length)current.lastChild.append(' · '+info.join(' · '));
+ }
+ else current.textContent=select.value;
  const group=report.groups.find(g=>g.dataset===el('dataset').value&&g.route===el('route').value);
  const all=group?group.points.filter(p=>p.scope==='full'):[];
  const bases=new Map(all.filter(p=>p.config==='native').map(p=>[p.codec,p]));
@@ -427,6 +684,17 @@ function inputFileName(item){
  const value=item.input_collection?.file||item.input_file||item.display_name||item.original_id||item.id;
  return String(value).split('/').pop();
 }
+function inputFormat(item){
+ const dtype=item.dtype_label||item.storage_dtype||'';
+ return dtype.replace(/(?:torch[.])?bfloat16|bf16/gi,'BF16').replace(/(?:torch[.])?(?:float8|fp8)[ _-]*(e4m3|e5m2)(?:fnuz|fn)?/gi,(_,type)=>'FP8 ('+type.toUpperCase()+')');
+}
+function renderDatasetName(name,item,raw=null){
+ const title=document.createElement('strong'),meta=document.createElement('span');
+ title.className='dataset-input';title.textContent=(item.comparison_source?item.comparison_source+' · ':'')+inputFileName(item);
+ const geometry=item.layout==='Serial estimate'?item.component_count+' components':item.layout==='raw_bundle'?(item.record_count||'—')+'  records':(item.page_tokens||item.page_tokens_config||'—')+' tokens/page';
+ meta.className='dataset-meta';meta.textContent=[raw===null?'':inputFormat(item),raw?'RAW':'',item.input_collection?.name,geometry,item.layout].filter(Boolean).join(' · ');
+ name.append(title,meta);
+}
 function renderDatasets(){
  const node=el('dataset-table');const list=report.datasets||[];
  if(!node||!list.length){if(node)node.hidden=true;return;}
@@ -437,13 +705,9 @@ function renderDatasets(){
  const body=table.createTBody();
  list.forEach(item=>{
   const row=body.insertRow();row.dataset.id=item.id;
-  const name=row.insertCell(),title=document.createElement('strong'),meta=document.createElement('span');
-  title.className='dataset-input';title.textContent=(item.comparison_source?item.comparison_source+' · ':'')+inputFileName(item);
-  const geometry=item.layout==='raw_bundle'?(item.record_count||'—')+'  records':(item.page_tokens||item.page_tokens_config||'—')+' tokens/page';
-  meta.className='dataset-meta';meta.textContent=[item.input_collection?.name,geometry,item.layout||'—'].filter(Boolean).join(' · ');
-  name.append(title,meta);
+  const name=row.insertCell();renderDatasetName(name,item);
   name.title=(item.sha256?'SHA-256 '+item.sha256+'\n':'')+'Configuration: '+[item.layout_config&&('layout '+item.layout_config),item.page_tokens_config&&(item.page_tokens_config+' tokens/page'),item.axes&&('axes '+item.axes)].filter(Boolean).join(' · ');
-  [item.dtype_label||item.storage_dtype||'—',item.pages,humanBytes(item.bytes),humanBytes(item.block_bytes),item.routes.join(' · ')].forEach(text=>{const cell=row.insertCell();cell.textContent=text;});
+  [item.dtype_label||item.storage_dtype||'—',item.pages,humanBytes(item.bytes),item.block_bytes?humanBytes(item.block_bytes):'—',item.routes.join(' · ')].forEach(text=>{const cell=row.insertCell();cell.textContent=text;});
   row.tabIndex=0;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click();}};
   row.onclick=()=>{if(el('dataset').value===item.id)return;el('dataset').value=item.id;el('dataset').dispatchEvent(new Event('change'));};
  });
@@ -503,7 +767,83 @@ if(RAW_ONLY){
  el('prep-section').hidden=true;el('config-field').hidden=true;el('gains-field').hidden=true;
 }
 renderDatasets();
-renderNativeTables();renderPreprocessingTables();draw();
+buildFilters();renderNativeTables();renderPreprocessingTables();draw();
+function changeComponentView(split){
+ const select=el('dataset'),old=select.value;
+ const target=totals.find(t=>t.item.id===old||t.items.some(d=>d.id===old));
+ setComponentView(split);
+ DATASETS.clear();inputs.clear();
+ for(const d of report.datasets){DATASETS.set(d.id,d);inputs.set(d.id,comparisonFields(d));}
+ select.replaceChildren(...[...new Set(report.groups.map(g=>g.dataset))].map(v=>new Option(datasetLabel(v),v)));
+ select.value=target?(split?target.items[0].id:target.item.id):inputs.has(old)?old:select.options[0].value;
+ for(const id of chosen)if(!inputs.has(id))chosen.delete(id);
+ if(!chosen.size)selectedOnly=false;
+ el('facets').replaceChildren();
+ const previous=new Map(filters);
+ buildFilters();
+ for(const [key,set] of previous)if(key!=='component')for(const value of set){
+  if(key!=='precision'||[...inputs.values()].some(m=>m.precision===value))filters.get(key).add(value);
+ }
+ renderDatasets();renderNativeTables();draw();
+};
+function setupTradeoff(){
+ if(!RAW_ONLY)return;
+ const codecs=['lz4','zstd:3','fse','lzma','nvcomp-ans','zipnn'];
+ const rows=[];
+ for(const d of originalInputs){
+  const meta=d.input_metadata,db=meta?.quantization_metrics?.sqnr_db,n=meta?.computed_tokens;
+  const key=d.original_id||d.id;
+  const bf=inputFormat(d)==="BF16"&&/(?:%2F|\/)BF16(?:%2F|\/)/i.test(key);
+  if((!bf&&!Number.isFinite(db))||!(n>0)||key.endsWith('__mla_rope'))continue;
+  const model=key.match(/Qwen|GLM|Hy4/i)?.[0],format=bf?"BF16":inputFormat(d).match(/E4M3|E5M2/)?.[0];
+  const sample=key.match(/(CHAT|CODE|DOC|REPO)-\d+/)?.[0];
+  if(!model||!sample||!format||(!bf&&!key.includes('FP8-offline')))continue;
+  const bundle=totals.find(t=>t.items[0]===d);
+  if(!bf&&model==='Hy4'&&!bundle)continue;
+  const groups=bundle?.groups||originalGroups.filter(g=>g.dataset===d.id);
+  for(const g of groups)for(const p of g.points){
+   if(!codecs.includes(p.codec)||g.route!==(p.codec==='nvcomp-ans'?'GPU-GPU':'CPU-CPU'))continue;
+   if(p.scope!=='full'||p.config!=='native'||p.measured_bytes!==(bundle?.item||d).bytes||!(p.cr>0))continue;
+   rows.push({model,format,sample,db,bytes:p.measured_bytes/p.cr/n,codec:p.codec,route:g.route});
+  }
+ }
+ const fp=rows.filter(r=>r.format!=='BF16');
+ if(!fp.length)return;
+ el('tradeoff').hidden=false;
+ const select=el('trade-sample'),model=el('trade-model');
+ for(const s of [...new Set(fp.map(r=>r.sample))].sort())select.add(new Option(s,s));
+ const colors={BF16:'#60758e',E4M3:'#7643db',E5M2:'#d96a12'};
+ const layout={...baseLayout(),height:425,barmode:'group',showlegend:true,
+  legend:{orientation:'h',y:1.13,font:{size:13}},uniformtext:{minsize:10,mode:'show'}};
+ model.onchange=()=>{
+  const data=rows.filter(r=>r.sample===select.value&&r.model===model.value);
+  const values=name=>codecs.map(c=>data.find(r=>r.codec===c&&r.format===name)?.bytes??null);
+  const base=values('BF16');
+  Plotly.react('storage',Object.keys(colors).map(name=>{
+   const x=values(name);
+   const text=x.map((v,i)=>name==='BF16'||!v||!base[i]?'':((1-v/base[i])*100).toFixed(1)+'%');
+   return {type:'bar',orientation:'h',name,x,y:codecs,marker:{color:colors[name]},
+    text,textposition:'outside',textfont:{size:11},cliponaxis:false,
+    hovertemplate:name+' · %{y}<br>%{x:,.1f} B/token'+(name==='BF16'?'':'<br>%{text} saved')+'<extra></extra>'};
+  }),{...layout,margin:{l:95,r:50,t:45,b:60},yaxis:{autorange:'reversed',tickfont:{size:13}},
+   xaxis:{title:{text:'Compressed bytes/token'},rangemode:'tozero',nticks:5}},plotConfig);
+ };
+ select.onchange=()=>{
+  const data=fp.filter(r=>r.sample===select.value);
+  const models=[...new Set(data.map(r=>r.model))].sort();
+  const previous=model.value;
+  model.replaceChildren(...models.map(m=>new Option(m,m)));
+  if(models.includes(previous))model.value=previous;
+  Plotly.react('quality',['E4M3','E5M2'].map(name=>({
+   type:'bar',name,x:models,y:models.map(m=>data.find(r=>r.model===m&&r.format===name)?.db??null),
+   marker:{color:colors[name]},texttemplate:'%{y:.1f}',textposition:'outside',
+   hovertemplate:name+' · %{x}<br>%{y:.3f} dB<extra></extra>'
+  })),{...layout,margin:{l:56,r:12,t:45,b:60},yaxis:{title:{text:'SQNR (dB)'},range:[0,Math.max(...data.map(r=>r.db))*1.15]}},plotConfig);
+  model.onchange();
+ };
+ select.onchange();
+}
+setupTradeoff();
 el('pareto').on('plotly_hover',showTip);
 el('pareto').on('plotly_unhover',hideTip);
 new ResizeObserver(()=>{if(el('pareto'))Plotly.Plots.resize('pareto');}).observe(document.querySelector('main'));

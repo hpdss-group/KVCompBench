@@ -22,8 +22,13 @@ class ReferenceTests(unittest.TestCase):
    with self.assertRaises(ValueError):api.restore(changed)
   with self.assertRaises(ValueError):api.restore(frame,2)
   with self.assertRaises(ValueError):api.make_frame(b'x')
-  with self.assertRaises(ValueError):api.compress(b'xx',{'dtype':'fp8_e5m2'})
+  with self.assertRaises(ValueError):api.compress(b'xx',{'dtype':'fp32'})
   body=bytearray(frame);info=api.parse_frame(frame);struct.pack_into('<I',body,api.HEADER.size+info['index'],999999)
   with self.assertRaises(ValueError):api.restore(bytes(body))
+ def test_fp8_pairs(self):
+  for dtype in ('fp8_e4m3fn','fp8_e5m2'):
+   for raw in (bytes(range(256)),bytes(2049),bytes([255])):
+    metadata={'dtype':dtype}
+    self.assertEqual(api.decompress(api.compress(raw,metadata),len(raw),metadata),raw)
 
 if __name__=='__main__':unittest.main()

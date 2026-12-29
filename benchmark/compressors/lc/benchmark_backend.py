@@ -8,7 +8,7 @@ class Backend(CPUBackend):
         self.api=module_at(route.folder/'api.py')
         self.pipeline=self.api.pipeline_ids(route.options['pipeline'])
         self.stream=None;self.gpu_engine=None
-        if route.mode.endswith('-GPU'):
+        if 'GPU' in route.mode:
             import torch
             self.stream=torch.cuda.Stream();self.gpu_engine=self.api.GPU(self.stream)
     def setup(self,sample):pass

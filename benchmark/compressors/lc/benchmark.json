@@ -10,33 +10,14 @@
       "RLE_1"
     ],
     "search": false,
-    "chunk_bytes": 16384
-  },
-  "lc-bit2-rle-cpu-gpu": {
-    "execution_path": "CPU-GPU",
-    "frame_format": "lc-fixed-memory-v1",
-    "file": "benchmark_backend.py",
-    "batch_kind": "lc-single-stream-frames",
-    "thread_safe": false,
-    "pipeline": [
-      "BIT_2",
-      "RLE_1"
+    "chunk_bytes": 16384,
+    "execution_paths": [
+      "CPU-CPU",
+      "CPU-GPU",
+      "GPU-CPU",
+      "GPU-GPU"
     ],
-    "search": false,
-    "chunk_bytes": 16384
-  },
-  "lc-bit2-rle-gpu": {
-    "execution_path": "GPU-GPU",
-    "frame_format": "lc-fixed-memory-v1",
-    "file": "benchmark_backend.py",
-    "batch_kind": "lc-single-stream-frames",
-    "thread_safe": false,
-    "pipeline": [
-      "BIT_2",
-      "RLE_1"
-    ],
-    "search": false,
-    "chunk_bytes": 16384
+    "gpu_decode_batch_kind": "lc-single-stream-frames"
   },
   "lc-bit4-rle": {
     "execution_path": "CPU-CPU",
@@ -49,33 +30,14 @@
       "RLE_1"
     ],
     "search": false,
-    "chunk_bytes": 16384
-  },
-  "lc-bit4-rle-cpu-gpu": {
-    "execution_path": "CPU-GPU",
-    "frame_format": "lc-fixed-memory-v1",
-    "file": "benchmark_backend.py",
-    "batch_kind": "lc-single-stream-frames",
-    "thread_safe": false,
-    "pipeline": [
-      "BIT_4",
-      "RLE_1"
+    "chunk_bytes": 16384,
+    "execution_paths": [
+      "CPU-CPU",
+      "CPU-GPU",
+      "GPU-CPU",
+      "GPU-GPU"
     ],
-    "search": false,
-    "chunk_bytes": 16384
-  },
-  "lc-bit4-rle-gpu": {
-    "execution_path": "GPU-GPU",
-    "frame_format": "lc-fixed-memory-v1",
-    "file": "benchmark_backend.py",
-    "batch_kind": "lc-single-stream-frames",
-    "thread_safe": false,
-    "pipeline": [
-      "BIT_4",
-      "RLE_1"
-    ],
-    "search": false,
-    "chunk_bytes": 16384
+    "gpu_decode_batch_kind": "lc-single-stream-frames"
   },
   "lc-tupl4-rre-clog": {
     "execution_path": "CPU-CPU",
@@ -89,34 +51,13 @@
       "CLOG_1"
     ],
     "search": false,
-    "chunk_bytes": 16384
-  },
-  "lc-tupl4-rre-clog-cpu-gpu": {
-    "execution_path": "CPU-GPU",
-    "frame_format": "lc-fixed-memory-v1",
-    "file": "benchmark_backend.py",
-    "batch_kind": "lc-single-stream-frames",
-    "thread_safe": false,
-    "pipeline": [
-      "TUPL4_1",
-      "RRE_1",
-      "CLOG_1"
+    "chunk_bytes": 16384,
+    "execution_paths": [
+      "CPU-CPU",
+      "CPU-GPU",
+      "GPU-CPU",
+      "GPU-GPU"
     ],
-    "search": false,
-    "chunk_bytes": 16384
-  },
-  "lc-tupl4-rre-clog-gpu": {
-    "execution_path": "GPU-GPU",
-    "frame_format": "lc-fixed-memory-v1",
-    "file": "benchmark_backend.py",
-    "batch_kind": "lc-single-stream-frames",
-    "thread_safe": false,
-    "pipeline": [
-      "TUPL4_1",
-      "RRE_1",
-      "CLOG_1"
-    ],
-    "search": false,
-    "chunk_bytes": 16384
+    "gpu_decode_batch_kind": "lc-single-stream-frames"
   }
 }

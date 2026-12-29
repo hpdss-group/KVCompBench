@@ -8,6 +8,14 @@
     "calibration": "generic-no-test-fit",
     "packages": [
       "triton"
-    ]
+    ],
+    "by_dtype": {
+      "fp8_e4m3fn": {
+        "frame_format": "cinfba-batch-v2-fp8-pairs-v1"
+      },
+      "fp8_e5m2": {
+        "frame_format": "cinfba-batch-v2-fp8-pairs-v1"
+      }
+    }
   }
 }

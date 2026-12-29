@@ -1,5 +1,5 @@
 {
-  "lc-search-cpu": {
+  "lc-search": {
     "execution_path": "CPU-CPU",
     "frame_format": "lc-search-self-describing-v1",
     "file": "benchmark_backend.py",
@@ -25,62 +25,13 @@
     "seed": 20261201,
     "objective": "pareto-knee",
     "throughput": "harmonic-encode-decode",
-    "knee_scale": "linear"
-  },
-  "lc-search-cpu-gpu": {
-    "execution_path": "CPU-GPU",
-    "frame_format": "lc-search-self-describing-v1",
-    "file": "benchmark_backend.py",
-    "batch_kind": "lc-single-stream-frames",
-    "thread_safe": false,
-    "settings_section": "lc_search",
-    "settings_types": {
-      "max_stages": "int",
-      "max_candidates": "int",
-      "repeats": "int",
-      "calibration_pages": "int",
-      "sample_bytes": "int",
-      "seed": "int",
-      "objective": "str",
-      "throughput": "str",
-      "knee_scale": "str"
-    },
-    "max_stages": 3,
-    "max_candidates": 64,
-    "repeats": 5,
-    "calibration_pages": 8,
-    "sample_bytes": 65536,
-    "seed": 20261201,
-    "objective": "pareto-knee",
-    "throughput": "harmonic-encode-decode",
-    "knee_scale": "linear"
-  },
-  "lc-search-gpu": {
-    "execution_path": "GPU-GPU",
-    "frame_format": "lc-search-self-describing-v1",
-    "file": "benchmark_backend.py",
-    "batch_kind": "lc-single-stream-frames",
-    "thread_safe": false,
-    "settings_section": "lc_search",
-    "settings_types": {
-      "max_stages": "int",
-      "max_candidates": "int",
-      "repeats": "int",
-      "calibration_pages": "int",
-      "sample_bytes": "int",
-      "seed": "int",
-      "objective": "str",
-      "throughput": "str",
-      "knee_scale": "str"
-    },
-    "max_stages": 3,
-    "max_candidates": 64,
-    "repeats": 5,
-    "calibration_pages": 8,
-    "sample_bytes": 65536,
-    "seed": 20261201,
-    "objective": "pareto-knee",
-    "throughput": "harmonic-encode-decode",
-    "knee_scale": "linear"
+    "knee_scale": "linear",
+    "execution_paths": [
+      "CPU-CPU",
+      "CPU-GPU",
+      "GPU-CPU",
+      "GPU-GPU"
+    ],
+    "gpu_decode_batch_kind": "lc-single-stream-frames"
   }
 }

@@ -13,7 +13,9 @@
       "dtypes": [
         "bf16",
         "fp16",
-        "fp32"
+        "fp32",
+        "fp8_e4m3fn",
+        "fp8_e5m2"
       ],
       "distribution": "zipnn"
     }

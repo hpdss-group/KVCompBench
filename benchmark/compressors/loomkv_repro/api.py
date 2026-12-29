@@ -119,8 +119,15 @@ def restore(frame,expected=None):
         if len(sec)!=3*((isec+7)//8) or iraw!=len(escape):raise ValueError('Invalid escape counts')
     return bytes(out)
 
+def packed_size(size,metadata):
+    dtype=(metadata or {}).get('dtype','bf16')
+    if dtype=='bf16':return size
+    if dtype in ('fp8_e4m3fn','fp8_e5m2'):return size+size%2
+    raise ValueError('Unsupported LoomKV dtype')
+
 def compress(raw,metadata):
-    if metadata.get('dtype','bf16')!='bf16':raise ValueError('loomkv-repro-bf16 supports BF16 only')
+    size=packed_size(len(raw),metadata)
+    if size!=len(raw):raw=raw+bytes(1)
     return make_frame(raw)
 
-def decompress(frame,expected_bytes,metadata=None):return restore(frame,expected_bytes)
+def decompress(frame,expected_bytes,metadata=None):return restore(frame,packed_size(expected_bytes,metadata))[:expected_bytes]

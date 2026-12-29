@@ -246,6 +246,10 @@ def render(baseline, run_dir, out, encode_weight=.5, raw_only=False):
                               ('capabilities.json','capabilities',[])):
         path=baseline/name
         artifact[key]=json.loads(path.read_text(encoding='utf-8')) if path.is_file() else fallback
+    from input_collection import apply_manifest
+    apply_manifest(artifact, baseline)
+    if out.resolve() != baseline.resolve():
+        apply_manifest(artifact, out)
     (out/'results.json').write_text(json.dumps(artifact,ensure_ascii=False,indent=2),encoding='utf-8')
     filename = out / "results.json"
     print("WROTE", filename, "groups", len(groups), "raw_only", raw_only)

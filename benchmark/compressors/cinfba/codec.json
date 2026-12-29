@@ -11,9 +11,11 @@
       "decompress": "decompress",
       "device": "gpu",
       "dtypes": [
-        "bf16"
+        "bf16",
+        "fp8_e4m3fn",
+        "fp8_e5m2"
       ],
-      "description": "c∞ba (cinfba): GPU-only batched row-major encoder/decoder using 12-byte BF16 records, per-row centers, and a global escape sidecar."
+      "description": "c\u221eba (cinfba): GPU-only batched row-major encoder/decoder using 12-byte BF16 records, per-row centers, and a global escape sidecar."
     }
   ]
 }

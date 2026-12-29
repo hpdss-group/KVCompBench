@@ -67,6 +67,7 @@ def worker(request):
     pages = Pages(Path(request["input"]), request["layout"])
     route = discover_routes(root / "benchmark/compressors",
                             execution_device="declared", dtype=pages.dtype)[request["codec"]]
+    route = route.for_path(request.get("execution_path", route.mode))
     runtime = route.runtime()
     call = lambda indices: measure(pages, runtime, request["config"], indices, 2,
                                    request["encode_batch"], request["decode_batch"])

@@ -171,7 +171,7 @@ def main(dataset=None):
             if dataset != name or (args.check_only and codec not in ("nvcomp-lz4", "nvcomp-zstd")):
                 continue
             try:
-                route = routes[codec]
+                route = routes[codec].for_path(args.path)
                 expected = (args.path, row["frame_format"], int(row["blocks"]), int(row["block_bytes"]),
                             row["page_format"])
                 actual = (route.mode, route.backend_id, len(pages), pages.block_bytes,
@@ -182,7 +182,7 @@ def main(dataset=None):
                 args.output.mkdir(parents=True, exist_ok=True)
                 checked = isolated_gpu(dict(
                     benchmark=str(root), input=str(path), layout=spec["layout"],
-                    codec=codec, config="channel", scope="small", sample=2,
+                    codec=codec, execution_path=args.path, config="channel", scope="small", sample=2,
                     encode_batch=int(row["encode_batch_blocks"]),
                     decode_batch=int(row["decode_batch_blocks"]), scratch=str(args.output)))
                 if not checked.get("verify"):
@@ -257,7 +257,7 @@ def main(dataset=None):
                     encode_batch, decode_batch = batch_sizes(rows[dataset, codec])
                     measured = isolated_gpu(dict(
                         benchmark=str(root), input=str(args.input / (dataset_filename(dataset))),
-                        layout=manifest[dataset_filename(dataset)]["layout"], codec=codec, config=config,
+                        layout=manifest[dataset_filename(dataset)]["layout"], codec=codec, execution_path=args.path, config=config,
                         scope=scope, sample=args.sample, encode_batch=encode_batch,
                         decode_batch=decode_batch, scratch=str(args.output),
                         workload_1gib=bool(rows[dataset, codec].get("workload_bytes"))))

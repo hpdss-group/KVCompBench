@@ -2,11 +2,13 @@
 
 Three fixed lossless pipelines use official LC-framework components pinned to commit `714da88410190662a003204d495e6443886ff748`:
 
-| CPU entry | CPU-to-GPU entry | GPU entry | Pipeline |
-| --- | --- | --- | --- |
-| `lc-bit2-rle` | `lc-bit2-rle-cpu-gpu` | `lc-bit2-rle-gpu` | `BIT_2 RLE_1` |
-| `lc-bit4-rle` | `lc-bit4-rle-cpu-gpu` | `lc-bit4-rle-gpu` | `BIT_4 RLE_1` |
-| `lc-tupl4-rre-clog` | `lc-tupl4-rre-clog-cpu-gpu` | `lc-tupl4-rre-clog-gpu` | `TUPL4_1 RRE_1 CLOG_1` |
+Each codec supports CPU-CPU, CPU-GPU, GPU-CPU and GPU-GPU.
+
+| Codec | Pipeline |
+| --- | --- |
+| `lc-bit2-rle` | `BIT_2 RLE_1` |
+| `lc-bit4-rle` | `BIT_4 RLE_1` |
+| `lc-tupl4-rre-clog` | `TUPL4_1 RRE_1 CLOG_1` |
 
 These entries do not search or calibrate their component pipeline and do not exclude calibration pages. The framework still performs its ordinary automatic batch-size calibration when batch sizes are set to `max`. They use every page selected by the ordinary benchmark configuration. `[lc_search]` does not affect them. Pipeline components, native artifacts and dependencies participate in layered fingerprints. CPU fallback decoding is available for the GPU entries.
 

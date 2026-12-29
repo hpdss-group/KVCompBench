@@ -224,10 +224,10 @@ a { color: var(--accent); }
       <section id="local-panel" role="tabpanel" aria-labelledby="local-tab" hidden>
         <label for="files">Add local result files</label>
         <div id="drop-zone" class="drop" tabindex="0" role="button" aria-label="Select or drop result files">
-          <strong>Drop results.json files here</strong>
+          <strong>Drop results.json files here with an optional manifest.csv</strong>
           or click to select files
         </div>
-        <input id="files" type="file" accept=".json,application/json" multiple hidden>
+        <input id="files" type="file" accept=".json,.csv,application/json,text/csv" multiple hidden>
         <div id="local-selection" hidden>
           <label for="local-results">Select an imported report</label>
           <select id="local-results"></select>
@@ -250,5 +250,5 @@ a { color: var(--accent); }
   </section>
   <div class="report-frame"><iframe title="Benchmark report" sandbox="allow-scripts allow-downloads" scrolling="no" hidden></iframe></div>
 </main>
-<script src="import.js?v=dataset-merge-1"></script>
+<script src="import.js?v=input-comparison-1"></script>
 </html>

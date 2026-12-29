@@ -2,7 +2,7 @@
   "schema_version": 1,
   "codecs": [
     {
-      "name": "lc-search-cpu",
+      "name": "lc-search",
       "kind": "python",
       "version": "714da88410190662a003204d495e6443886ff748-search1",
       "file": "api.py",
@@ -10,26 +10,6 @@
       "compress": "compress",
       "decompress": "decompress",
       "device": "cpu"
-    },
-    {
-      "name": "lc-search-cpu-gpu",
-      "kind": "python",
-      "version": "714da88410190662a003204d495e6443886ff748-search1",
-      "file": "api.py",
-      "interface": "context",
-      "compress": "compress",
-      "decompress": "decompress",
-      "device": "cpu"
-    },
-    {
-      "name": "lc-search-gpu",
-      "kind": "python",
-      "version": "714da88410190662a003204d495e6443886ff748-search1",
-      "file": "api.py",
-      "interface": "context",
-      "compress": "compress_gpu",
-      "decompress": "decompress_gpu",
-      "device": "gpu"
     }
   ]
 }

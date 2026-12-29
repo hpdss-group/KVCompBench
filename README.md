@@ -167,6 +167,40 @@ python3 kvbench.py data verify --hf-path KVCompBench-input/common_qwen_fp8_e4m3f
 Place your own inputs in `benchmark/input/<dataset-name>/`. Leave `[benchmark_datasets]` empty to discover supported files recursively, or list only the files you want to benchmark.
 
 
+## Experiment metadata
+
+An optional UTF-8 `manifest.csv` supplies comparison labels for the report filters. You can add or correct labels after benchmarking without rerunning compression. Choose the stage that fits your workflow.
+
+| Location | When labels take effect | Matching path |
+| --- | --- | --- |
+| [Input](benchmark/input/README.md) `benchmark/input/<collection>/manifest.csv` | When the benchmark snapshots the input collection | Relative to the configured input root or the collection |
+| [Output](benchmark/output/README.md) `benchmark/output/<experiment>/manifest.csv` | When exporting the report, first from the baseline directory and then from the output directory | Full relative input path recorded in the results |
+| [Show](show/README.md) `show/<experiment>/manifest.csv` | When building the site alongside `results.json` | Full relative input path recorded in the results |
+
+For example, an input manifest inside `benchmark/input/run/` can use `BF16/qwen.pt`. For output and publication, keep the `run/` prefix as recorded in `input_file`. Never use absolute paths or duplicate keys.
+
+```csv
+input_file,model,category,sample_id,precision,quantization,component
+run/BF16/qwen.pt,Qwen,CHAT,01,BF16,Native,KV
+run/online/qwen.pt,Qwen,CHAT,01,E4M3,Online,KV
+run/offline/e4/qwen.pt,Qwen,CHAT,01,E4M3,Offline,KV
+run/offline/e5/qwen.pt,Qwen,CHAT,01,E5M2,Offline,KV
+```
+
+| Column | Meaning |
+| --- | --- |
+| `input_file` | Unique relative path. The Python reader also accepts `path`. |
+| `model` | Model name, including the variant when relevant |
+| `category`, `dataset` | Task group (CHAT, CODE, DOC, REPO) and optional full dataset name |
+| `sample_id` | Sample identifier within the group. Preserve leading zeros. |
+| `precision` | Component representation such as BF16, E4M3, E5M2 or RAW_BYTES. RAW denotes a preprocessing mode. |
+| `quantization` | Run method such as Native, Online, Offline or Offline RoPE |
+| `component` | Cache component such as KV, mla_rope or c1_kv |
+
+The reader also accepts the inventory fields `sample` and `encoding`. Later stages override matching labels with nonempty fields only. Labels do not change measurements. Adding a CSV beside an existing JSON does not rewrite it. To inspect changes immediately, select both files in **Local results**. For publication, rebuild the site with both files in the same experiment directory.
+
+See the [complete experiments manifest](show/experiments/manifest.csv) for multi-component examples.
+
 ## Results viewer
 
 The static viewer provides two ways to load results:
@@ -177,6 +211,40 @@ The static viewer provides two ways to load results:
 To compare reports, select them with the checkboxes and choose **Merge selected**. A single selected report opens unchanged. Two or more selected reports are combined into one view, and source labels preserve the origin of every input. **Select all** and **Clear selection** update the comparison set. Merge selection is independent of **Use in Local results**, so reports can be imported, copied, and combined in any order.
 
 Local results are limited to the current browser session. Use **Clear** to remove them, or refresh the page; a refresh clears every imported and copied report. Charts use only complete, verified measurements. The weighted throughput uses the experiment's `encode_weight`; internal CSV files and separate table exports are not accepted.
+
+### Compression ratio and throughput
+
+Each point represents a codec for the selected input and execution path. Higher values on both axes are better. The Pareto line connects points where no other codec improves one metric without sacrificing the other. The shaded region marks values above both the geometric mean throughput and the median compression ratio of the visible points.
+
+Let $B$ and $C$ denote original and compressed bytes. With encode and decode times in seconds, both rates use the original byte count and decimal GB/s.
+
+$$
+R = \frac{B}{C}, \qquad E = \frac{B}{10^9 t_{\mathrm{enc}}}, \qquad D = \frac{B}{10^9 t_{\mathrm{dec}}}
+$$
+
+$$
+T = \left(\frac{\alpha}{E} + \frac{1-\alpha}{D}\right)^{-1}
+$$
+
+The horizontal axis shows weighted throughput $T$ on a logarithmic scale. The core experiments use an encode weight of $\alpha = 0.5$, giving the harmonic mean of the two rates. The vertical axis shows compression ratio $R$. **Measurements** uses the same four metrics. For merged components, sum byte counts and assume serial processing when combining times.
+
+### Offline FP8 quality and storage
+
+For the selected sample, the left chart compares E4M3 and E5M2 across models. Let $x_i$ be an original BF16 value and $y_i$ its reconstruction after offline FP8 quantization and dequantization.
+
+$$
+\mathrm{SQNR} = 10 \log_{10}\left(\frac{\sum_i x_i^2}{\sum_i (x_i-y_i)^2}\right)\quad\mathrm{dB}
+$$
+
+Higher SQNR means less reconstruction error over the quantized values. It does not measure downstream model accuracy.
+
+The right chart shows compressed storage per token for the selected model. For each format $f$, divide total compressed bytes by the token count. Storage includes scales and, for Hy4, the unchanged BF16 RoPE component.
+
+$$
+S_f = \frac{C_f}{N_f}, \qquad \mathrm{Savings} = \left(1-\frac{S_{\mathrm{FP8}}}{S_{\mathrm{BF16}}}\right) \times 100\%
+$$
+
+Shorter bars mean fewer bytes per token. Each percentage uses BF16 compressed with the same codec on the same model and sample as its baseline. For example, 45% savings means FP8 uses 55% of that baseline. The chart uses GPU-GPU for nvCOMP ANS and CPU-CPU for the other codecs.
 
 ## Publishing an experiment
 

@@ -12,7 +12,7 @@ class Backend(CPUBackend):
         self.settings=self.config.validate(route.options)
         self.pipeline=None;self.report=None;self.report_path=None;self.gpu_engine=None
         self.stream=None
-        if route.mode.endswith('-GPU'):
+        if 'GPU' in route.mode:
             import torch
             self.torch=torch;self.stream=torch.cuda.Stream();self.gpu_engine=self.api.GPU(self.stream)
 

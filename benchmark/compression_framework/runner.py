@@ -111,10 +111,13 @@ def main():
         routes=select_routes(root/'benchmark/compressors',codec_set=c.get('benchmark','codec_set',fallback='core'),execution_device='cpu' if args.cpu_only else c.get('benchmark','execution_device',fallback='cpu'),codecs=args.codecs if args.codecs is not None else c.get('benchmark','codecs',fallback=None),dtype=getattr(pages,'route_dtype',pages.dtype),skip_incompatible=True,omitted=dataset_omitted)
         from benchmark_routes import configure_runtime_options
         configure_runtime_options(routes,c)
-        if getattr(pages,'raw_only',False):
+        if getattr(pages,'raw_only',False) or getattr(pages,'page_format',None) == 'deepseek-allfp8-row-v1':
             from native_kv_pages import compatible_raw_routes
             routes=compatible_raw_routes(routes,dataset_omitted)
         if args.cpu_only:routes={name:r for name,r in routes.items() if r.mode=='CPU-CPU'}
+        selected_paths={p.strip() for p in c.get('benchmark','execution_paths',fallback='').split(',') if p.strip()}
+        from benchmark_routes import execution_routes
+        routes=execution_routes(routes,selected_paths)
         if not routes:
             omitted.update({filename+'::'+name:reason for name,reason in dataset_omitted.items()})
             print('SKIP',filename,'no compatible codecs',flush=True)
@@ -127,21 +130,18 @@ def main():
                     if not args.scheduler_worker and (args.codecs or c.get('benchmark','codecs',fallback='').strip()):raise RuntimeError(name+': '+reason)
                     dataset_omitted[name]=reason;del routes[name]
         omitted.update({filename+'::'+name:reason for name,reason in dataset_omitted.items()})
-        selected_paths={p.strip() for p in c.get('benchmark','execution_paths',fallback='').split(',') if p.strip()}
-        if selected_paths:
-            routes={n:r for n,r in routes.items() if r.mode in selected_paths or
-                    (r.mode.endswith('-GPU') and r.mode.split('-')[0]+'-CPU' in selected_paths)}
-        using_gpu=any(r.mode.endswith('-GPU') for r in routes.values())
+        using_gpu=any('GPU' in r.mode for r in routes.values())
         if using_gpu and not os.environ.get('CUDA_VISIBLE_DEVICES'):raise RuntimeError('Set an authorized CUDA_VISIBLE_DEVICES')
         from measurement_environment import snapshot
         environment=snapshot(using_gpu)
         if scheduling is not None:environment['scheduling']=scheduling
         input_hash=digest(path);sample=pages[0]
         dataset_pages=pages
-        for name,route in routes.items():
+        for route in routes.values():
+            name=route.name
             pages=dataset_pages;count=len(pages)
             from codec_manager import identity
-            installation=identity(name,gpu=route.mode.endswith('-GPU'))
+            installation=identity(name,gpu='GPU' in route.mode)
             encode_installation=identity(name,gpu=False) if route.mode=='CPU-GPU' else installation
             runtime=route.runtime()
             if hasattr(runtime,'prepare_dataset'):
@@ -153,7 +153,7 @@ def main():
             if not isinstance(encode_batch,int):encode_batch=1
             print('BATCH_PLAN',filename,name,json.dumps(batch_plan,sort_keys=True),flush=True)
             modes=[route.mode]
-            if route.mode.endswith('-GPU') and cpu is not None:modes.append(route.mode.split('-')[0]+'-CPU')
+            if not route.options.get('execution_paths') and route.mode.endswith('-GPU') and cpu is not None:modes.append(route.mode.split('-')[0]+'-CPU')
             if selected_paths:
                 modes=[mode for mode in modes if mode in selected_paths]
                 if not modes:continue
@@ -170,8 +170,8 @@ def main():
             for dist in filter(None,distributions):
                 try:packages[dist]=md.version(dist)
                 except md.PackageNotFoundError:packages[dist]='unavailable'
-            spec=dict(installation=installation,encode_installation=encode_installation,storage_dtype=pages.dtype,page_format=pages.page_format,dataset=filename,input_sha256=input_hash,shape=pages.shape,dataset_metadata=pages.dataset_metadata,layout=layout,codec=name,source=source,packages=packages,frame_format=route.backend_id,options=route.options,framework=common,environment=environment,workers=workers,timing=TIMING_VERSION,validation=args.validate_only,count=count,encode_batch=encode_batch if route.mode=='GPU-GPU' else 1)
-            layers=layered_spec(root,route,spec,count,encode_batch if route.mode=='GPU-GPU' else 1,group)
+            spec=dict(installation=installation,encode_installation=encode_installation,storage_dtype=pages.dtype,page_format=pages.page_format,dataset=filename,input_sha256=input_hash,shape=pages.shape,dataset_metadata=pages.dataset_metadata,layout=layout,codec=name,source=source,packages=packages,frame_format=route.backend_id,options=route.options,framework=common,environment=environment,workers=workers,timing=TIMING_VERSION,validation=args.validate_only,count=count,encode_batch=encode_batch if route.mode.startswith('GPU-') else 1)
+            layers=layered_spec(root,route,spec,count,encode_batch if route.mode.startswith('GPU-') else 1,group)
             encjob=fingerprint(layers['encode']);jobs={mode:decoder_job(layers,mode,batch_size) for mode in modes}
             spec['batch_plan']=batch_plan
             spec['measurement_layers']=layers
@@ -179,9 +179,9 @@ def main():
             for mode,job in jobs.items():(out/('job_'+job+'.json')).write_text(json.dumps(dict(spec,mode=mode,encode_job=encjob),sort_keys=True))
             gpu=BatchDecoder(runtime) if route.mode.endswith('-GPU') else None;cpu_warmed=set();effective=workers if runtime.thread_safe and route.mode.startswith('CPU-') else 1
             pending_work=any((job,i) not in done for job in jobs.values() for i in range(count))
-            encoder=Encoder(runtime,sample) if pending_work and not (route.mode == 'GPU-GPU' and encode_batch > 1) else None
+            encoder=Encoder(runtime,sample) if pending_work and not (route.mode.startswith('GPU-') and encode_batch > 1) else None
             print('JOB',filename,name,modes,'pages',count,'bytes/page',pages.block_bytes,'workers',effective,flush=True)
-            if route.mode == 'GPU-GPU' and encode_batch > 1:
+            if route.mode.startswith('GPU-') and encode_batch > 1:
                 batch_rows=run_batched_codec(out, route, runtime, pages, count, name, filename, layout, jobs, encjob, modes, gpu, batch_size, encode_batch, encoder.setup_seconds if encoder is not None else 0, args.validate_only, retain_frames, group_blocks=group)
                 for row in batch_rows:row.update(encode_batch_policy=encode_request,decode_batch_policy=decode_request,batch_selection=json.dumps(batch_plan,sort_keys=True))
                 if hasattr(runtime,'result_metadata'):

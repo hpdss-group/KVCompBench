@@ -594,9 +594,11 @@ def diagnose(names, gpu=False, correctness=False):
         mode = options.get('execution_path', 'GPU-GPU' if gpu_only else 'CPU-CPU')
         decoders_file = info['folder'] / 'decode_backends.json'
         decoders = json.loads(decoders_file.read_text()).get(name, {}) if decoders_file.is_file() else {}
-        report['declared_interfaces'] = dict(cpu_encode=mode.startswith('CPU-'), gpu_encode=mode.startswith('GPU-'),
-                                              cpu_decode=mode.endswith('-CPU') or bool(decoders.get('cpu')),
-                                              gpu_decode=mode.endswith('-GPU'))
+        paths = options.get('execution_paths', [mode])
+        report['declared_interfaces'] = dict(cpu_encode=any(p.startswith('CPU-') for p in paths),
+                                              gpu_encode=any(p.startswith('GPU-') for p in paths),
+                                              cpu_decode=any(p.endswith('-CPU') for p in paths) or bool(decoders.get('cpu')),
+                                              gpu_decode=any(p.endswith('-GPU') for p in paths))
         if report['declared_interfaces']['gpu_encode'] or report['declared_interfaces']['gpu_decode']:
             probe = report if gpu or gpu_only else identity(name, gpu=True, enforce=False)
             report['gpu_prerequisites'] = {key: probe.get(key) for key in

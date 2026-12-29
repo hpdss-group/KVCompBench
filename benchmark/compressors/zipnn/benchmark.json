@@ -6,6 +6,14 @@
     "batch_kind": "cpu-single",
     "packages": [
       "zipnn"
-    ]
+    ],
+    "by_dtype": {
+      "fp8_e4m3fn": {
+        "frame_format": "plugin:zipnn-fp8-pairs-v1"
+      },
+      "fp8_e5m2": {
+        "frame_format": "plugin:zipnn-fp8-pairs-v1"
+      }
+    }
   }
 }

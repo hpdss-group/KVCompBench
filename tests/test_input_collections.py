@@ -32,8 +32,30 @@ class Collections(unittest.TestCase):
             report.render(baseline,None,root/'out',raw_only=True)
             artifact=json.loads((root/'out/results.json').read_text(encoding='utf-8'))
             self.assertEqual(artifact['datasets'][0]['input_collection']['readme']['text'],text)
-            html=(root/'out/index.html').read_text(encoding='utf-8')
+            html=(ROOT/'benchmark/autoselection/report_template.html').read_text(encoding='utf-8')
             self.assertNotIn('<script>alert(1)</script>',html)
-            self.assertIn('readme.textContent=',html)
+            self.assertIn("addFold('Source README',collection.readme?.text",html)
+            self.assertIn('pre.textContent=content',html)
+
+    def test_manifest_paths_and_overrides(self):
+        from input_collection import apply_manifest
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root/'capture'
+            folder.mkdir()
+            (folder/'manifest.csv').write_text(
+                'path,model,source\na/cache.pt,"a, b",private\nb/cache.pt,B,private\n')
+            snapshot = collection_snapshot(root, 'capture/a/cache.pt')
+            self.assertEqual(snapshot['comparison'], {'model': 'a, b'})
+            item = {'input_file': 'capture/a/cache.pt', 'comparison': {'precision': 'BF16'}}
+            other = {'input_file': 'capture/b/cache.pt'}
+            report_data = {'datasets': [item, other]}
+            (root/'manifest.csv').write_text('input_file,model\ncapture/a/cache.pt,A\n')
+            self.assertEqual(apply_manifest(report_data, root), 1)
+            self.assertEqual(item['comparison'], {'precision': 'BF16', 'model': 'A'})
+            self.assertNotIn('comparison', other)
+            (root/'manifest.csv').write_text('path,model\na,A\na,B\n')
+            with self.assertRaises(ValueError):
+                apply_manifest(report_data, root)
 
 if __name__=='__main__':unittest.main()

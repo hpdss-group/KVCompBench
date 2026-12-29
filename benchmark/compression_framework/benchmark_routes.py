@@ -1,5 +1,5 @@
 """Declarative benchmark plugins; no codec-name dispatch in the runner."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 import importlib.util, hashlib, json, sys
 from core import load_plugins
@@ -30,6 +30,13 @@ class Route:
     def _folder(self,value):self.folder=Path(value)
     @property
     def declaration(self):return {'type':'shared'}
+    def for_path(self,mode):
+        paths=self.options.get('execution_paths')
+        if not paths:return self
+        if mode not in paths:raise ValueError('Unsupported execution path: '+mode)
+        options=dict(self.options,execution_path=mode)
+        if mode.endswith('-GPU'):options['batch_kind']=options['gpu_decode_batch_kind']
+        return replace(self,options=options)
     def runtime(self):
         from adapters.benchmark_cpu import CPUBackend
         filename=self.options.get('file')
@@ -74,14 +81,13 @@ def discover_routes(directory, codec_set='all', execution_device='declared', dty
         metadata=json.loads(metadata_file.read_text()) if metadata_file.exists() else {}
         if dtype not in metadata.get('benchmark_dtypes',['bf16']):continue
         if not plugin.supports({'dtype':dtype}):continue
+        manifest=folder/'benchmark.json'
+        options=json.loads(manifest.read_text()).get(name) if manifest.exists() else None
         if execution_device=='cpu':
             if getattr(plugin,'entry',{}).get('adapter')=='gpu-api' or getattr(plugin,'spec',{}).get('device')=='gpu':continue
+            options=dict(options,execution_paths=['CPU-CPU']) if options and options.get('execution_paths') else None
+        if options is None:
             options=dict(execution_path='CPU-CPU',frame_format='plugin:'+name,thread_safe=True,batch_kind='cpu-single')
-        else:
-            manifest=folder/'benchmark.json'
-            options=json.loads(manifest.read_text()).get(name) if manifest.exists() else None
-            if options is None:
-                options=dict(execution_path='CPU-CPU',frame_format='plugin:'+name,thread_safe=True,batch_kind='cpu-single')
         options=dict(options)
         options.update(options.pop('by_dtype',{}).get(dtype,{}))
         if options['execution_path'] not in ('CPU-CPU','CPU-GPU','GPU-GPU'):raise ValueError('Invalid execution_path')
@@ -114,6 +120,21 @@ def select_routes(directory, codec_set="core", execution_device="cpu", codecs=No
     if omitted is not None:
         omitted.update({name: 'Unsupported input dtype or execution device: '+dtype for name in sorted(missing)})
     return {name: routes[name] for name in names if name in routes}
+
+
+def execution_routes(routes, selected_paths):
+    result={}
+    for name,route in routes.items():
+        paths=route.options.get('execution_paths')
+        if not paths:
+            if (not selected_paths or route.mode in selected_paths or
+                    (route.mode.endswith('-GPU') and route.mode.split('-')[0]+'-CPU' in selected_paths)):
+                result[name]=route
+            continue
+        for mode in paths:
+            if selected_paths and mode not in selected_paths:continue
+            result[name+'@'+mode]=route.for_path(mode)
+    return result
 
 
 def configure_runtime_options(routes, configuration):

@@ -44,9 +44,9 @@ class Backend(CPUBackend):
         self.container = module_at(route.folder / "container_v2.py")
 
     def setup(self, sample):
-        if self.route.dtype != "bf16":
-            raise ValueError("cinfba supports BF16 only")
-        if len(sample) % 2:
+        if self.route.dtype not in ("bf16", "fp8_e4m3fn", "fp8_e5m2"):
+            raise ValueError("Unsupported cinfba dtype")
+        if self.route.dtype == "bf16" and len(sample) % 2:
             raise ValueError("cinfba requires an even BF16 byte length")
         if not self.torch.cuda.is_available():
             raise RuntimeError("cinfba GPU codec requires an available CUDA device")
@@ -71,7 +71,12 @@ class Backend(CPUBackend):
         return torch.frombuffer(bytearray(data), dtype=dtype).to("cuda")
 
     # ------------------------------------------------------------------ encode
+    def _packed_size(self, size):
+        return size if self.route.dtype == "bf16" else size + size % 2
+
     def prepare_encode(self, raw):
+        if self._packed_size(len(raw)) != len(raw):
+            raw = raw + bytes(1)
         torch = self.torch
         if raw:
             full, remainder = divmod(len(raw), PAGE_BYTES)
@@ -180,7 +185,7 @@ class Backend(CPUBackend):
     def finish_encode(self, value, size):
         import numpy as np
         torch = self.torch
-        if int(size) != len(value["raw_host"]):
+        if self._packed_size(size) != len(value["raw_host"]):
             raise ValueError("cinfba finish_encode size mismatch")
         self.stream.synchronize()
         count = int(value["counter"].item())
@@ -261,13 +266,13 @@ class Backend(CPUBackend):
         torch = self.torch
         if len(frames) != len(sizes):
             raise ValueError("cinfba frame count mismatch")
-        infos = [self.container.parse_batch(frame, size)
+        infos = [self.container.parse_batch(frame, self._packed_size(size))
                  for frame, size in zip(frames, sizes)]
         total = 0
         segments = []
-        for info in infos:
+        for info, size in zip(infos, sizes):
             total = _align16(total)
-            segments.append((total, info["total_raw_bytes"]))
+            segments.append((total, size))
             total += info["total_raw_bytes"]
         total = _align16(total)
         out = torch.empty(total, dtype=torch.uint8, device="cuda")

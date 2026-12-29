@@ -61,7 +61,7 @@ def resolve_batches(runtime, pages, count, encode_request, decode_request,
     # CPU APIs remain single-page; keep their host scheduling window bounded.
     host_window = max_bytes if max_bytes is not None else 512 * 1024 * 1024
     mode = runtime.route.mode
-    gpu_encode = mode == 'GPU-GPU'
+    gpu_encode = mode.startswith('GPU-')
     gpu_decode = mode.endswith('-GPU')
     auto_encode = encode_request == 'max' and gpu_encode
     auto_decode = decode_request == 'max' and gpu_decode
@@ -105,11 +105,15 @@ def resolve_batches(runtime, pages, count, encode_request, decode_request,
             torch.cuda.empty_cache()
 
     if auto_encode:
+        def verify_frame(frame, size):
+            if not gpu_decode:
+                return runtime.cpu_decoder()(frame, size)
+            return BatchDecoder(runtime).submit([frame], [size]).finish()[0][0]
+
         def trial_encode(number):
             raw = b''.join(pages[i] for i in range(number))
             frame, _, _ = encode_frame(runtime, raw)
-            decoded, _, _ = BatchDecoder(runtime).submit([frame], [len(raw)]).finish()
-            if decoded != [raw]:
+            if verify_frame(frame, len(raw)) != raw:
                 raise RuntimeError('Max encode calibration failed lossless verification')
         group = largest_passing(page_limit, lambda number: attempt(lambda: trial_encode(number)))
         # Also check the final encoded frame, which can have a different shape.
@@ -118,8 +122,7 @@ def resolve_batches(runtime, pages, count, encode_request, decode_request,
             def trial_tail():
                 raw = b''.join(pages[i] for i in range(tail_start, count))
                 frame, _, _ = encode_frame(runtime, raw)
-                decoded, _, _ = BatchDecoder(runtime).submit([frame], [len(raw)]).finish()
-                if decoded != [raw]:
+                if verify_frame(frame, len(raw)) != raw:
                     raise RuntimeError('Max tail calibration failed lossless verification')
             if not attempt(trial_tail):
                 raise RuntimeError('Max tail calibration ran out of memory')

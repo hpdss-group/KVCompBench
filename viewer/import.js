@@ -1,4 +1,29 @@
 "use strict";
+function parseManifest(text){
+ const rows=[],result=new Map();
+ let row=[],cell='',quoted=false;
+ text=text.replace(/^\uFEFF/,'')+'\n';
+ for(let i=0;i<text.length;i++){
+  const c=text[i];
+  if(c==='"'){
+   if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;
+  }else if(!quoted&&(c===','||c==='\n')){
+   row.push(cell.trim());cell='';
+   if(c==='\n'){if(row.some(Boolean))rows.push(row);row=[];}
+  }else cell+=c;
+ }
+ if(quoted)throw Error('Unclosed CSV quote');
+ const header=rows.shift()||[];
+ const fields=['model','dataset','category','sample_id','sample','precision','quantization','component','encoding'];
+ for(const values of rows){
+  const get=key=>values[header.indexOf(key)];
+  const path=(get('input_file')||get('path')||'').replaceAll('\\','/').trim();
+  if(!path||result.has(path))throw Error('Missing or duplicate manifest path: '+path);
+  result.set(path,Object.fromEntries(fields.filter(get).map(k=>[k,get(k)])));
+ }
+ if(!result.size)throw Error('Empty manifest');
+ return result;
+}
 function validateResults(report){
  if(!report||report.schema!=='kvcompbench.results.v1')throw Error('Select a benchmark results.json file (kvcompbench.results.v1)');
  if(!['raw','preprocessing'].includes(report.mode))throw Error('Unknown benchmark mode');
@@ -148,13 +173,36 @@ function mergeLocalReports(items){
  merged.configs=[...configs];
  return validateResults(merged);
 }
-if(typeof module!=='undefined')module.exports={validateResults,defaultPublishedIndex,mergeLocalReports};
+if(typeof module!=='undefined')module.exports={parseManifest,validateResults,defaultPublishedIndex,mergeLocalReports};
 if(typeof document!=='undefined'){
  const el=id=>document.getElementById(id);
  const status=el('status'),frame=document.querySelector('iframe'),input=el('files'),select=el('show-results');
  let active='show',version=0,entries=[],templatePromise;
  const cached={show:null,local:null};
- window.addEventListener('message',event=>{const d=event.data;if(event.source===frame.contentWindow&&d?.type==='kvbench-height'&&Number.isFinite(d.height)&&d.height>0&&d.height<200000)frame.style.height=Math.max(400,d.height)+'px';});
+ window.addEventListener('message',event=>{const d=event.data;if(event.source===frame.contentWindow&&d?.type==='kvbench-height'&&Number.isFinite(d.height)&&d.height>0&&d.height<200000){frame.style.height=Math.max(400,d.height)+'px';syncViewport();}});
+ function syncViewport(){
+  if(!frame.hidden&&frame.contentWindow)frame.contentWindow.postMessage({type:'kvbench-viewport',top:-frame.getBoundingClientRect().top,height:window.innerHeight},'*');
+ }
+ window.addEventListener('scroll',syncViewport,{passive:true});
+ window.addEventListener('resize',syncViewport);
+ frame.addEventListener('load',syncViewport);
+ function followViewport(){
+  // The iframe spans the whole report, so its vh and scroll position differ from the reader's.
+  let top=0,height=0;
+  function pinHeaders(){
+   for(const box of document.querySelectorAll('#native-table .fixed')){
+    box.style.maxHeight=Math.round(height*.68)+'px';
+    const offset=Math.max(0,Math.min(top-box.getBoundingClientRect().top,box.clientHeight-box.querySelector('thead').offsetHeight));
+    box.style.setProperty('--codec-top',offset+'px');
+   }
+  }
+  window.addEventListener('message',event=>{
+   const d=event.data;
+   if(event.source!==parent||d?.type!=='kvbench-viewport'||!Number.isFinite(d.top)||!Number.isFinite(d.height)||d.height<=0)return;
+   top=d.top;height=d.height;pinHeaders();
+  });
+  new MutationObserver(()=>{if(height)pinHeaders();}).observe(document.getElementById('native-table'),{childList:true});
+ }
  const reset=()=>{frame.srcdoc='';frame.hidden=true;};
  const switchTab=source=>{
   active=source;version++;reset();
@@ -169,7 +217,7 @@ if(typeof document!=='undefined'){
   templatePromise??=fetch('template.html').then(async r=>{if(!r.ok)throw Error('Unable to load report template');return r.text();}).catch(e=>{templatePromise=null;throw e;});
   const template=await templatePromise;if(ticket!==version)return;
   const embedded=template.replace('<header class="page-head">','<header class="page-head" style="display:none">');
-  const documentSource=embedded.replace('__REPORT_DATA__',()=>JSON.stringify(report).replace(/</g,'\\u003c'));frame.hidden=false;frame.srcdoc=documentSource.replace('</html>', '<script>const sendHeight=()=>parent.postMessage({type:"kvbench-height",height:Math.ceil(document.querySelector("main").getBoundingClientRect().height+40)},"*");new ResizeObserver(sendHeight).observe(document.querySelector("main"));window.addEventListener("load",sendHeight);setTimeout(sendHeight,200);</script></html>');frame.hidden=false;
+  const documentSource=embedded.replace('__REPORT_DATA__',()=>JSON.stringify(report).replace(/</g,'\\u003c'));frame.hidden=false;frame.srcdoc=documentSource.replace('</html>', '<style>#native-table thead th{top:var(--codec-top,0px)}</style><script>('+followViewport.toString()+')();const sendHeight=()=>parent.postMessage({type:"kvbench-height",height:Math.ceil(document.querySelector("main").getBoundingClientRect().height+40)},"*");new ResizeObserver(sendHeight).observe(document.querySelector("main"));window.addEventListener("load",sendHeight);setTimeout(sendHeight,200);</script></html>');frame.hidden=false;
   status.textContent=report.codecCount!==undefined?label+' · '+report.datasets.length+' datasets · '+report.codecCount+' codecs · '+report.conflicts+' conflicts'+
    (report.reweighted?' · Throughput recalculated with encode weight '+report.encode_weight:'')+
    (report.environmentWarning?' · Measurement environments differ':''):label+' · '+report.groups.length+' groups · '+report.datasets.length+' input datasets';
@@ -230,18 +278,28 @@ if(typeof document!=='undefined'){
  async function importLocal(files,generation){
   if(generation!==localGeneration)return;
   let added=0;const errors=[],first=localReports.length;
+  const csv=files.filter(f=>/\.csv$/i.test(f.name));
+  if(csv.length>1||files.length===csv.length)throw Error('Select results.json with one optional manifest.csv');
+  const manifest=csv.length?parseManifest(await csv[0].text()):null;
+  let matches=0;
   for(const file of files){try{
+   if(file===csv[0])continue;
    if(file.size>500*1024*1024&&!window.confirm(
     file.name+' exceeds 500 MiB. Loading it may use a lot of memory or make this tab unresponsive. Continue?'
    )){errors.push(file.name+': canceled');continue;}
    const report=validateResults(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
    if(generation!==localGeneration)return;
+   if(manifest)for(const d of report.datasets){
+    const key=String(d.input_file||d.input_collection?.file||'').replaceAll('\\','/');
+    if(manifest.has(key)){d.comparison={...d.comparison,...manifest.get(key)};matches++;}
+   }
    const label=localReportLabel(file.name,report,localReports.length);
    localReports.push({report,label,source:file.name,mergeSelected:true});added++;
   }catch(e){errors.push(file.name+': '+e.message);}}
   if(generation!==localGeneration)return;
   updateLocalList();
   el('local-note').textContent=added+' added · '+localReports.length+' imported report'+(localReports.length===1?'':'s')+(errors.length?'. Skipped '+errors.join('; '):'');
+  if(manifest)el('local-note').textContent+=' · '+matches+' manifest matches';
   if(added){localSelect.value=String(first);await openLocal();}
  }
  function addLocal(files){

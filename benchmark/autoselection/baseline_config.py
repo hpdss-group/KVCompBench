@@ -101,6 +101,8 @@ def baseline_route(root, baseline, row, record=None):
         routes = discover_routes(Path(root) / 'benchmark/compressors', execution_device=device,
                                  dtype=row['storage_dtype'])
         route = routes.get(row['codec'])
+        if route is not None and mode in route.options.get('execution_paths', []):
+            route = route.for_path(mode)
         if route is not None and route.mode == mode and route.backend_id == row['frame_format']:
             configure_runtime_options({route.name: route}, settings)
             return route

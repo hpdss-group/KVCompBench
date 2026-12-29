@@ -1,6 +1,6 @@
 # LC search codecs
 
-The adapters `lc-search-cpu`, `lc-search-cpu-gpu`, and `lc-search-gpu` use official lossless LC-framework components pinned to commit `714da88410190662a003204d495e6443886ff748`. They are independent benchmark adapters, not the upstream genetic-search implementation and not a reproduction of published performance numbers.
+The `lc-search` adapter uses official lossless LC-framework components pinned to commit `714da88410190662a003204d495e6443886ff748`. It searches independently for CPU-CPU, CPU-GPU, GPU-CPU and GPU-GPU. The bounded search differs from the upstream genetic search.
 
 ## Installation
 
@@ -20,7 +20,7 @@ Calibration pages are spread deterministically through each input. At most 10% o
 
 The Pareto axes are compression ratio and the harmonic mean of encode/decode throughput, `2 / (1/E + 1/D)`. Both axes are normalized linearly over the nondominated front. The selected knee maximizes signed distance above the chord between front extremes; distance to the ideal point and pipeline length break ties. The report contains the rule, every candidate's metrics, the front, selected pipeline, page split and search duration.
 
-Search is performed before encoder warmup and measured calls. The frozen pipeline, calibration hash/indices, settings, implementation, environment and search contract enter layered fingerprints. Search reports are cached under the experiment's `lc-search/` directory; resume validates the contract and reuses the frozen selection. Search time is reported separately and must not be presented as amortized codec throughput. It is calibrated for the declared execution path; a compatible CPU fallback row does not trigger a second CPU-specific search.
+Search is performed before encoder warmup and measured calls. The frozen pipeline, calibration hash/indices, settings, implementation, environment and search contract enter layered fingerprints. Search reports are cached under the experiment's `lc-search/` directory; resume validates the contract and reuses the frozen selection. Search time is reported separately and must not be presented as amortized codec throughput. Each selected execution path has its own calibration report and produces one measurement row.
 
 LC frames contain their pipeline IDs and the official chunk payload. They decode without the search report. CPU and GPU implementations share this format. Internal chunks are 16 KiB and do not alter logical KV pages. GPU encoding operates on framework frames; GPU decode batches launch one official decoder per independent frame on a single stream. This adapter does not provide a fused multi-frame kernel. The memory bridge dispatches the selected components dynamically rather than compiling a new specialized binary after every search.
 
@@ -41,6 +41,6 @@ throughput = harmonic-encode-decode
 knee_scale = linear
 ```
 
-Use the normal `[benchmark] codecs` selection to include the entries, or `codec_set = all` with an empty `codecs` list. The HTML cells display the chosen pipeline, search duration and number of excluded calibration pages. Raw CSV and `lc-search/*.json` preserve full provenance. Search needs at least two logical pages.
+Set `codecs = lc-search` and `execution_paths = CPU-CPU,CPU-GPU,GPU-CPU,GPU-GPU` in `[benchmark]` with `execution_device = declared`, or `codec_set = all` with an empty `codecs` list. The HTML cells display the chosen pipeline, search duration and number of excluded calibration pages. Raw CSV and `lc-search/*.json` preserve full provenance. Search needs at least two logical pages.
 
 Upstream: https://github.com/burtscher/LC-framework (BSD-3-Clause). The upstream license is retained in managed sources.

@@ -30,8 +30,10 @@ def compress(raw, metadata=None):
 
 
 def decompress(packet, expected_bytes, metadata=None):
-    if metadata is not None and metadata.get("dtype", "bf16") != "bf16":
-        raise ValueError("cinfba supports BF16 only")
+    dtype = (metadata or {}).get("dtype", "bf16")
+    if dtype not in ("bf16", "fp8_e4m3fn", "fp8_e5m2"):
+        raise ValueError("Unsupported cinfba dtype")
     if not isinstance(packet, (bytes, bytearray, memoryview)):
         raise TypeError("cinfba expects bytes-like input")
-    return _container().decode_v2(packet, expected_bytes)
+    size = expected_bytes if dtype == "bf16" else expected_bytes + expected_bytes % 2
+    return _container().decode_v2(packet, size)[:expected_bytes]

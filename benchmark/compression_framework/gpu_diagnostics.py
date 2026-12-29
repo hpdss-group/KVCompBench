@@ -62,6 +62,8 @@ def check_gpu(name, plugin, folder, directory):
             routes = select_routes(directory, execution_device='declared', codecs=name,
                                    dtype=dtype, skip_incompatible=True)
             route = routes.get(name)
+            if route and route.options.get('execution_paths'):
+                route = route.for_path('GPU-GPU')
             if route is None or not route.mode.endswith('-GPU'):
                 if explicit:
                     raise ValueError('Declared diagnostic GPU route is unavailable: ' + dtype)

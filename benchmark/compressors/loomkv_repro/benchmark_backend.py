@@ -11,13 +11,16 @@ class Backend(CPUBackend):
         self.api=module_at(route.folder/'api.py');self.kernels=module_at(route.folder/'kernels.py')
         self.book=self.api.default_book()
     def setup(self,sample):
-        if self.route.dtype!='bf16' or len(sample)%2:raise ValueError('BF16 only')
+        if self._packed_size(len(sample))%2:raise ValueError('BF16 requires even byte length')
         torch=self.torch
         lookup=[15]*256
         for i,v in enumerate(self.book[:7]):lookup[v]=i
         for i,v in enumerate(self.book[8:15]):lookup[v]=i+8
         with torch.cuda.stream(self.stream):self.lut=torch.tensor(lookup,dtype=torch.uint8,device='cuda')
+    def _packed_size(self,size):
+        return self.api.packed_size(size,{'dtype':self.route.dtype})
     def prepare_encode(self,raw):
+        if self._packed_size(len(raw))!=len(raw):raw=raw+bytes(1)
         if len(raw)%2:raise ValueError('BF16 requires even byte length')
         torch=self.torch;n=len(raw)//2;t=(n+255)//256
         maximum=self.api.offsets(n,t,96*t,256*t)[-1]
@@ -37,6 +40,7 @@ class Backend(CPUBackend):
                 self.kernels._compact[(p['t'],)](p['x'],self.lut,p['prefix'],p['words'].view(torch.uint8),p['words'],p['n'],p['t'],num_warps=8)
         return p
     def finish_encode(self,p,size):
+        size=self._packed_size(size)
         if size!=len(p['raw']):raise ValueError('Input size mismatch')
         s,r=map(int,p['prefix'][-1].cpu().tolist());total=self.api.offsets(p['n'],p['t'],s,r)[-1]
         if total>=size:return self.api.header(self.api.RAW,size,0,0,0,self.book)+p['raw']
@@ -44,12 +48,12 @@ class Backend(CPUBackend):
         return self.api.header(self.api.MAGIC,size,p['t'],s,r,self.book)+body
     def prepare_decode(self,frames,sizes):
         if len(frames)!=len(sizes):raise ValueError('Frame count mismatch')
-        torch=self.torch;infos=[self.api.parse_frame(f,size) for f,size in zip(frames,sizes)]
+        torch=self.torch;infos=[self.api.parse_frame(f,self._packed_size(size)) for f,size in zip(frames,sizes)]
         host,data,starts=upload([bytes(info['body']) for info in infos])
         metadata=[];books=[];tile_frames=[];tile_ids=[];segments=[];cursor=0
         for f,(info,base) in enumerate(zip(infos,starts)):
             metadata.append([info['n'],base,base+info.get('primary',0),base+info.get('secondary',0),base+info.get('rare',0),base+info.get('index',0),int(info['raw']),cursor,info.get('secondary_bytes',0),info.get('rare_bytes',0),0])
-            books.extend(info['book']);tile_frames.extend([f]*info['tiles']);tile_ids.extend(range(info['tiles']));segments.append((cursor,info['size']));cursor+=info['size']
+            books.extend(info['book']);tile_frames.extend([f]*info['tiles']);tile_ids.extend(range(info['tiles']));segments.append((cursor,sizes[f]));cursor+=info['size']
         meta=torch.tensor(metadata,dtype=torch.int64,device='cuda');book=torch.tensor(books,dtype=torch.uint8,device='cuda')
         fi=torch.tensor(tile_frames,dtype=torch.int32,device='cuda');ti=torch.tensor(tile_ids,dtype=torch.int32,device='cuda');out=torch.empty(cursor,dtype=torch.uint8,device='cuda')
         def call():
@@ -58,4 +62,4 @@ class Backend(CPUBackend):
         return dict(call=call,finish=lambda value:[value[start:start+size] for start,size in segments],keep=(host,data,meta,book,fi,ti,out))
     def decode_signature(self,sizes):return tuple(sizes)
     def validate_decoded(self,parts,prepared):pass
-    def cpu_decoder(self):return self.api.restore
+    def cpu_decoder(self):return lambda frame,size:self.api.decompress(frame,size,{'dtype':self.route.dtype})

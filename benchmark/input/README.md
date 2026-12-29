@@ -34,3 +34,7 @@ layout = raw_bundle
 The report groups files by their first-level directory. Selecting the input displays its source README, evaluated file list, and measurement metadata. Files within a collection are measured independently, and files with the same name may appear in different collections. README content is displayed as plain text; Markdown is preserved and embedded HTML or scripts are not executed.
 
 At run time, the framework stores the README text, relative paths, SHA-256 values, source metadata, shapes, and input hashes in `results.json`. Importing or publishing the result therefore does not require access to the original input directory. Re-run the benchmark after changing an input README to refresh the result snapshot. Legacy flat inputs without a README remain supported.
+
+## Comparison labels
+
+Place an optional UTF-8 `manifest.csv` beside the collection README before benchmarking. For `benchmark/input/run/BF16/qwen.pt`, the manifest in `run/` accepts either `BF16/qwen.pt` or `run/BF16/qwen.pt` when the input root is `benchmark/input/`. See [Experiment metadata](../../README.md#experiment-metadata) for columns and examples.

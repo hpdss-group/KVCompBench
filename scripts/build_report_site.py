@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import shutil
+import sys
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -62,10 +63,18 @@ def build(output):
     library = (ROOT/'benchmark/autoselection/plotly.min.js').read_text(encoding='utf-8')
     (output/'template.html').write_text(template.replace('<script src="plotly.min.js"></script>',
         '<script>'+library+'</script>'), encoding='utf-8')
+    sys.path.insert(0, str(ROOT/'benchmark/compression_framework'))
+    from input_collection import apply_manifest
     for path, relative, entry in entries:
         target = output/'show'/relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(path, target)
+        if (path.parent/'manifest.csv').is_file():
+            report = json.loads(path.read_text(encoding='utf-8-sig'))
+            if not apply_manifest(report, path.parent):
+                raise ValueError('No manifest paths matched '+str(path))
+            target.write_text(json.dumps(report, ensure_ascii=False), encoding='utf-8')
+        else:
+            shutil.copyfile(path, target)
     (output/'show').mkdir(exist_ok=True)
     (output/'show/index.json').write_text(json.dumps(dict(schema='kvcompbench.show.v1',
         results=[entry for _, _, entry in entries]), ensure_ascii=False, indent=2), encoding='utf-8')

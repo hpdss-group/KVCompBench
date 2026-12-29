@@ -14,6 +14,9 @@ def sibling(name):
 class Pages:
     def __new__(cls, path, config):
         if config.get("native_kv", "false").lower() == "true":
+            from allfp8_native_adapter import AllFP8NativePages, is_allfp8_native
+            if is_allfp8_native(path):
+                return AllFP8NativePages(path, config)
             return sibling('native_kv_pages').NativePages(path, config)
         if config.get("layout") == "raw_bundle":
             return sibling('raw_bundle_pages').RawBundlePages(path, config)
@@ -21,6 +24,11 @@ class Pages:
         TensorTreePages = sibling('tensor_tree_pages').TensorTreePages
         import torch
         value = load_input(path, config)
+        # Official adapter for grouped-scale FP8 offline KV exports.
+        from grouped_fp8_adapter import adapt_grouped_fp8
+        adapted = adapt_grouped_fp8(value, config)
+        if adapted is not None:
+            value, config = adapted
         if isinstance(value, dict) and value.get('schema') == 'kvcompbench.raw-bundle.v1':
             RawBundlePages = sibling('raw_bundle_pages').RawBundlePages
             resolved = dict(config)

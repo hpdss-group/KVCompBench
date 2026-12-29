@@ -190,6 +190,12 @@ def native_layouts(layouts, input_dir):
             result[source] = config
             continue
         value = load(str(Path(input_dir) / source))
+        if isinstance(value, dict) and value.get('schema') == 'deepseek-native-allfp8-kv.v1':
+            result[source] = dict(config, layout='kv', native_kv='true', native_format='deepseek_allfp8_rows',
+                                  component=(config.get('component') or 'all').strip(),
+                                  stage=(config.get('stage') or 'all').strip(), dtype='raw_bytes',
+                                  page_tokens=str(config.get('page_tokens') or '1'))
+            continue
         if deepseek_stages(value):
             result[source] = deepseek_layout(config, value)
             continue
@@ -209,7 +215,7 @@ def native_layouts(layouts, input_dir):
     for name, layout in result.items():
         if (layout.get('component') == 'shared_scales'
                 or layout.get('native_kv', 'false').lower() != 'true'
-                or layout.get('native_format') == 'deepseek_stages'):
+                or layout.get('native_format') in ('deepseek_stages', 'deepseek_allfp8_rows')):
             continue
         kind = layout['dtype']
         multiplier = int(layout.get('_lcm_bf16' if kind == 'bf16' else '_lcm_fp8', '0'))

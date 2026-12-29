@@ -9,6 +9,14 @@
     "packages": [
       "triton"
     ],
-    "reproduction": true
+    "reproduction": true,
+    "by_dtype": {
+      "fp8_e4m3fn": {
+        "frame_format": "loomkv-unofficial-bf16-v1-fp8-pairs-v1"
+      },
+      "fp8_e5m2": {
+        "frame_format": "loomkv-unofficial-bf16-v1-fp8-pairs-v1"
+      }
+    }
   }
 }
