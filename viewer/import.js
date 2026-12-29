@@ -14,7 +14,7 @@ function parseManifest(text){
  }
  if(quoted)throw Error('Unclosed CSV quote');
  const header=rows.shift()||[];
- const fields=['model','dataset','category','sample_id','sample','precision','quantization','component','encoding'];
+ const fields=['model','dataset','category','sample_id','sample','precision','quantization','component','encoding','platform'];
  for(const values of rows){
   const get=key=>values[header.indexOf(key)];
   const path=(get('input_file')||get('path')||'').replaceAll('\\','/').trim();

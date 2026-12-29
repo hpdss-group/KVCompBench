@@ -450,7 +450,7 @@ function comparisonFields(d){
  const category=patch.category||meta.category||saved.category||match?.[1]?.toUpperCase()||dataset||'Unknown';
  const number=patch.sample_id||saved.sample_id||match?.[2]||meta.sample_id||'';
  const component=patch.component||meta.component||saved.component||name.match(/__([^/]+)\.pt$/)?.[1]||d.layout||'Unknown';
- return {model,category,dataset,number,precision:precision.replace(/^FP8 \((E4M3|E5M2)\)$/,'$1'),method,component,path};
+ return {model,category,dataset,number,platform:patch.platform||saved.platform||'',precision:precision.replace(/^FP8 \((E4M3|E5M2)\)$/,'$1'),method,component,path};
 }
 const inputs=new Map([...DATASETS].map(([key,d])=>[key,comparisonFields(d)]));
 const chosen=new Set(),filters=new Map();
@@ -458,6 +458,7 @@ let selectedOnly=false;
 function referenceInput(){return inputs.get(chosen.values().next().value||el('dataset').value);}
 function buildFilters(){
  const dimensions={model:'Model',category:'Dataset',precision:'Precision',method:'Quantization',component:'Component',codec:'Codec'};
+ if([...inputs.values()].some(m=>m.platform))dimensions.platform='Platform';
  for(const [key,label] of Object.entries(dimensions)){
   const row=document.createElement('div'),title=document.createElement('strong');
   row.className='tools';title.textContent=label;row.append(title);
@@ -477,7 +478,7 @@ function buildFilters(){
   const active=new Set();filters.set(key,active);
   const values=key==='codec'?[...new Set(report.groups.map(g=>g.route))].flatMap(routeCodecs):[...inputs.values()].map(m=>m[key]);
   for(const value of [...new Set(values)].sort()){
-   const b=document.createElement('button');b.textContent=value;b.dataset.key=key;
+   const b=document.createElement('button');b.value=value;b.textContent=value||'Unspecified';b.dataset.key=key;
    b.onclick=()=>{active.has(value)?active.delete(value):active.add(value);if(key!=='codec')selectedOnly=false;renderNativeTables();};
    row.append(b);
   }
@@ -521,13 +522,13 @@ function comparisonLabel(th,item){
  const model=m.model.replace(/-Channel-INT4-w4a8$/,'');
  title.textContent=m.model==='Unknown'||m.category==='Unknown'?inputFileName(item):
   [model,m.category+(m.number?'-'+m.number:''),m.component==='KV'?'':m.component].filter(Boolean).join(' · ');
- info.textContent=[item.comparison_source,m.precision,m.method,'RAW',item.page_tokens&&item.page_tokens+' tok/page'].filter(Boolean).join(' · ');
+ info.textContent=[item.comparison_source,m.platform,m.precision,m.method,'RAW',item.page_tokens&&item.page_tokens+' tok/page'].filter(Boolean).join(' · ');
  th.append(box,title,info);
 }
 function renderNativeTables(){
  const root=el('native-table');root.replaceChildren();
  const visible=new Set(),codecFilter=filters.get('codec');
- el('facets').querySelectorAll('button[data-key]').forEach(b=>b.setAttribute('aria-pressed',String(filters.get(b.dataset.key).has(b.textContent))));
+ el('facets').querySelectorAll('button[data-key]').forEach(b=>b.setAttribute('aria-pressed',String(filters.get(b.dataset.key).has(b.value))));
  const paths=[...new Set(report.groups.map(g=>g.route))].filter(route=>route.split('-').pop()===el('native-decoder').value);
  paths.forEach((route,index)=>{
   const groups=report.groups.filter(g=>matchesInput(g.dataset)&&g.route===route&&(report.sources||g.points.some(p=>p.config==='native')));
@@ -692,7 +693,7 @@ function renderDatasetName(name,item,raw=null){
  const title=document.createElement('strong'),meta=document.createElement('span');
  title.className='dataset-input';title.textContent=(item.comparison_source?item.comparison_source+' · ':'')+inputFileName(item);
  const geometry=item.layout==='Serial estimate'?item.component_count+' components':item.layout==='raw_bundle'?(item.record_count||'—')+'  records':(item.page_tokens||item.page_tokens_config||'—')+' tokens/page';
- meta.className='dataset-meta';meta.textContent=[raw===null?'':inputFormat(item),raw?'RAW':'',item.input_collection?.name,geometry,item.layout].filter(Boolean).join(' · ');
+ meta.className='dataset-meta';meta.textContent=[comparisonFields(item).platform,raw===null?'':inputFormat(item),raw?'RAW':'',item.input_collection?.name,geometry,item.layout].filter(Boolean).join(' · ');
  name.append(title,meta);
 }
 function renderDatasets(){

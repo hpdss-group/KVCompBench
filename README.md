@@ -180,11 +180,11 @@ An optional UTF-8 `manifest.csv` supplies comparison labels for the report filte
 For example, an input manifest inside `benchmark/input/run/` can use `BF16/qwen.pt`. For output and publication, keep the `run/` prefix as recorded in `input_file`. Never use absolute paths or duplicate keys.
 
 ```csv
-input_file,model,category,sample_id,precision,quantization,component
-run/BF16/qwen.pt,Qwen,CHAT,01,BF16,Native,KV
-run/online/qwen.pt,Qwen,CHAT,01,E4M3,Online,KV
-run/offline/e4/qwen.pt,Qwen,CHAT,01,E4M3,Offline,KV
-run/offline/e5/qwen.pt,Qwen,CHAT,01,E5M2,Offline,KV
+input_file,model,category,sample_id,precision,quantization,component,platform
+run/BF16/qwen.pt,Qwen,CHAT,01,BF16,Native,KV,RTX5090 Server
+run/online/qwen.pt,Qwen,CHAT,01,E4M3,Online,KV,RTX5090 Server
+run/offline/e4/qwen.pt,Qwen,CHAT,01,E4M3,Offline,KV,RTX5090 Server
+run/offline/e5/qwen.pt,Qwen,CHAT,01,E5M2,Offline,KV,RTX5090 Server
 ```
 
 | Column | Meaning |
@@ -196,6 +196,7 @@ run/offline/e5/qwen.pt,Qwen,CHAT,01,E5M2,Offline,KV
 | `precision` | Component representation such as BF16, E4M3, E5M2 or RAW_BYTES. RAW denotes a preprocessing mode. |
 | `quantization` | Run method such as Native, Online, Offline or Offline RoPE |
 | `component` | Cache component such as KV, mla_rope or c1_kv |
+| `platform` | Optional benchmark machine label, e.g. RTX5090 Server, Personal PC or SCNet. Leave blank for shared inputs and set it per experiment in output or show. |
 
 The reader also accepts the inventory fields `sample` and `encoding`. Later stages override matching labels with nonempty fields only. Labels do not change measurements. Adding a CSV beside an existing JSON does not rewrite it. To inspect changes immediately, select both files in **Local results**. For publication, rebuild the site with both files in the same experiment directory.
 

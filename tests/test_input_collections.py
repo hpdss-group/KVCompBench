@@ -50,9 +50,9 @@ class Collections(unittest.TestCase):
             item = {'input_file': 'capture/a/cache.pt', 'comparison': {'precision': 'BF16'}}
             other = {'input_file': 'capture/b/cache.pt'}
             report_data = {'datasets': [item, other]}
-            (root/'manifest.csv').write_text('input_file,model\ncapture/a/cache.pt,A\n')
+            (root/'manifest.csv').write_text('input_file,model,platform\ncapture/a/cache.pt,A,SCNet\n')
             self.assertEqual(apply_manifest(report_data, root), 1)
-            self.assertEqual(item['comparison'], {'precision': 'BF16', 'model': 'A'})
+            self.assertEqual(item['comparison'], {'precision': 'BF16', 'model': 'A', 'platform': 'SCNet'})
             self.assertNotIn('comparison', other)
             (root/'manifest.csv').write_text('path,model\na,A\na,B\n')
             with self.assertRaises(ValueError):

@@ -1,93 +1,93 @@
-input_file,model,category,sample_id,precision,quantization,component
-experiments-core-v5/BF16/GLM-5.3-Flash/GLM-5.3-Flash-BF16-CHAT-01.pt,GLM-5.3-Flash,CHAT,01,BF16,Native,KV
-experiments-core-v5/BF16/GLM-5.3-Flash/GLM-5.3-Flash-BF16-CODE-02.pt,GLM-5.3-Flash,CODE,02,BF16,Native,KV
-experiments-core-v5/BF16/GLM-5.3-Flash/GLM-5.3-Flash-BF16-DOC-01.pt,GLM-5.3-Flash,DOC,01,BF16,Native,KV
-experiments-core-v5/BF16/GLM-5.3-Flash/GLM-5.3-Flash-BF16-REPO-01.pt,GLM-5.3-Flash,REPO,01,BF16,Native,KV
-experiments-core-v5/BF16/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,Hy4-Channel-INT4-w4a8,REPO,01,BF16,Native,KV
-experiments-core-v5/BF16/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-01.pt,Hy4-Channel-INT4-w4a8,DOC,01,BF16,Native,KV
-experiments-core-v5/BF16/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-WildChat-4.8M-CHAT-01.pt,Hy4-Channel-INT4-w4a8,CHAT,01,BF16,Native,KV
-experiments-core-v5/BF16/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-code_generation_lite-CODE-02.pt,Hy4-Channel-INT4-w4a8,CODE,02,BF16,Native,KV
-experiments-core-v5/BF16/Qwen3.8-27B/Qwen3.8-27B-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,Qwen3.8-27B,REPO,01,BF16,Native,KV
-experiments-core-v5/BF16/Qwen3.8-27B/Qwen3.8-27B-LongBench-v2-Single-Document-QA-DOC-01.pt,Qwen3.8-27B,DOC,01,BF16,Native,KV
-experiments-core-v5/BF16/Qwen3.8-27B/Qwen3.8-27B-WildChat-4.8M-CHAT-01.pt,Qwen3.8-27B,CHAT,01,BF16,Native,KV
-experiments-core-v5/BF16/Qwen3.8-27B/Qwen3.8-27B-code_generation_lite-CODE-02.pt,Qwen3.8-27B,CODE,02,BF16,Native,KV
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-01__c1_indexer.pt,DeepSeek-V4.1-Flash-1214-engram,REPO,01,RAW_BYTES,Native,c1_indexer
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-01__c1_kv.pt,DeepSeek-V4.1-Flash-1214-engram,REPO,01,RAW_BYTES,Native,c1_kv
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-01__c2_indexer.pt,DeepSeek-V4.1-Flash-1214-engram,REPO,01,RAW_BYTES,Native,c2_indexer
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-01__c2_kv.pt,DeepSeek-V4.1-Flash-1214-engram,REPO,01,RAW_BYTES,Native,c2_kv
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-01__draft_dsv4_swa_kv.pt,DeepSeek-V4.1-Flash-1214-engram,REPO,01,RAW_BYTES,Native,draft_dsv4_swa_kv
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-01__dsv4_swa_kv.pt,DeepSeek-V4.1-Flash-1214-engram,REPO,01,RAW_BYTES,Native,dsv4_swa_kv
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-01__c1_indexer.pt,DeepSeek-V4.1-Flash-1214-engram,DOC,01,RAW_BYTES,Native,c1_indexer
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-01__c1_kv.pt,DeepSeek-V4.1-Flash-1214-engram,DOC,01,RAW_BYTES,Native,c1_kv
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-01__c2_indexer.pt,DeepSeek-V4.1-Flash-1214-engram,DOC,01,RAW_BYTES,Native,c2_indexer
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-01__c2_kv.pt,DeepSeek-V4.1-Flash-1214-engram,DOC,01,RAW_BYTES,Native,c2_kv
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-01__draft_dsv4_swa_kv.pt,DeepSeek-V4.1-Flash-1214-engram,DOC,01,RAW_BYTES,Native,draft_dsv4_swa_kv
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-01__dsv4_swa_kv.pt,DeepSeek-V4.1-Flash-1214-engram,DOC,01,RAW_BYTES,Native,dsv4_swa_kv
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-01__c1_indexer.pt,DeepSeek-V4.1-Flash-1214-engram,CHAT,01,RAW_BYTES,Native,c1_indexer
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-01__c1_kv.pt,DeepSeek-V4.1-Flash-1214-engram,CHAT,01,RAW_BYTES,Native,c1_kv
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-01__c2_indexer.pt,DeepSeek-V4.1-Flash-1214-engram,CHAT,01,RAW_BYTES,Native,c2_indexer
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-01__c2_kv.pt,DeepSeek-V4.1-Flash-1214-engram,CHAT,01,RAW_BYTES,Native,c2_kv
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-01__draft_dsv4_swa_kv.pt,DeepSeek-V4.1-Flash-1214-engram,CHAT,01,RAW_BYTES,Native,draft_dsv4_swa_kv
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-01__dsv4_swa_kv.pt,DeepSeek-V4.1-Flash-1214-engram,CHAT,01,RAW_BYTES,Native,dsv4_swa_kv
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-02__c1_indexer.pt,DeepSeek-V4.1-Flash-1214-engram,CODE,02,RAW_BYTES,Native,c1_indexer
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-02__c1_kv.pt,DeepSeek-V4.1-Flash-1214-engram,CODE,02,RAW_BYTES,Native,c1_kv
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-02__c2_indexer.pt,DeepSeek-V4.1-Flash-1214-engram,CODE,02,RAW_BYTES,Native,c2_indexer
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-02__c2_kv.pt,DeepSeek-V4.1-Flash-1214-engram,CODE,02,RAW_BYTES,Native,c2_kv
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-02__draft_dsv4_swa_kv.pt,DeepSeek-V4.1-Flash-1214-engram,CODE,02,RAW_BYTES,Native,draft_dsv4_swa_kv
-experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-02__dsv4_swa_kv.pt,DeepSeek-V4.1-Flash-1214-engram,CODE,02,RAW_BYTES,Native,dsv4_swa_kv
-experiments-core-v5/Exploratory-DS-RoPE-E4/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-FP8-E4M3-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,DeepSeek-V4.1-Flash-1214-engram,REPO,01,RAW_BYTES,Offline RoPE,Packed KV
-experiments-core-v5/Exploratory-DS-RoPE-E4/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-FP8-E4M3-LongBench-v2-Single-Document-QA-DOC-01.pt,DeepSeek-V4.1-Flash-1214-engram,DOC,01,RAW_BYTES,Offline RoPE,Packed KV
-experiments-core-v5/Exploratory-DS-RoPE-E4/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-FP8-E4M3-WildChat-4.8M-CHAT-01.pt,DeepSeek-V4.1-Flash-1214-engram,CHAT,01,RAW_BYTES,Offline RoPE,Packed KV
-experiments-core-v5/Exploratory-DS-RoPE-E4/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-FP8-E4M3-code_generation_lite-CODE-02.pt,DeepSeek-V4.1-Flash-1214-engram,CODE,02,RAW_BYTES,Offline RoPE,Packed KV
-experiments-core-v5/FP8-offline/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E4M3-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,GLM-5.3-Flash,REPO,01,E4M3,Offline,KV
-experiments-core-v5/FP8-offline/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E4M3-LongBench-v2-Single-Document-QA-DOC-01.pt,GLM-5.3-Flash,DOC,01,E4M3,Offline,KV
-experiments-core-v5/FP8-offline/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E4M3-WildChat-4.8M-CHAT-01.pt,GLM-5.3-Flash,CHAT,01,E4M3,Offline,KV
-experiments-core-v5/FP8-offline/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E4M3-code_generation_lite-CODE-02.pt,GLM-5.3-Flash,CODE,02,E4M3,Offline,KV
-experiments-core-v5/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,Hy4-Channel-INT4-w4a8,REPO,01,E4M3,Offline,KV
-experiments-core-v5/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-LongBench-v2-Code-Repository-Understanding-REPO-01__mla_rope.pt,Hy4-Channel-INT4-w4a8,REPO,01,BF16,Offline,mla_rope
-experiments-core-v5/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-LongBench-v2-Single-Document-QA-DOC-01.pt,Hy4-Channel-INT4-w4a8,DOC,01,E4M3,Offline,KV
-experiments-core-v5/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-LongBench-v2-Single-Document-QA-DOC-01__mla_rope.pt,Hy4-Channel-INT4-w4a8,DOC,01,BF16,Offline,mla_rope
-experiments-core-v5/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-WildChat-4.8M-CHAT-01.pt,Hy4-Channel-INT4-w4a8,CHAT,01,E4M3,Offline,KV
-experiments-core-v5/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-WildChat-4.8M-CHAT-01__mla_rope.pt,Hy4-Channel-INT4-w4a8,CHAT,01,BF16,Offline,mla_rope
-experiments-core-v5/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-code_generation_lite-CODE-02.pt,Hy4-Channel-INT4-w4a8,CODE,02,E4M3,Offline,KV
-experiments-core-v5/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-code_generation_lite-CODE-02__mla_rope.pt,Hy4-Channel-INT4-w4a8,CODE,02,BF16,Offline,mla_rope
-experiments-core-v5/FP8-offline/Qwen3.8-27B/Qwen3.8-27B-FP8-E4M3-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,Qwen3.8-27B,REPO,01,E4M3,Offline,KV
-experiments-core-v5/FP8-offline/Qwen3.8-27B/Qwen3.8-27B-FP8-E4M3-LongBench-v2-Single-Document-QA-DOC-01.pt,Qwen3.8-27B,DOC,01,E4M3,Offline,KV
-experiments-core-v5/FP8-offline/Qwen3.8-27B/Qwen3.8-27B-FP8-E4M3-WildChat-4.8M-CHAT-01.pt,Qwen3.8-27B,CHAT,01,E4M3,Offline,KV
-experiments-core-v5/FP8-offline/Qwen3.8-27B/Qwen3.8-27B-FP8-E4M3-code_generation_lite-CODE-02.pt,Qwen3.8-27B,CODE,02,E4M3,Offline,KV
-experiments-core-v5/FP8-online/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E4M3-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,GLM-5.3-Flash,REPO,01,E4M3,Online,KV
-experiments-core-v5/FP8-online/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E4M3-LongBench-v2-Single-Document-QA-DOC-01.pt,GLM-5.3-Flash,DOC,01,E4M3,Online,KV
-experiments-core-v5/FP8-online/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E4M3-WildChat-4.8M-CHAT-01.pt,GLM-5.3-Flash,CHAT,01,E4M3,Online,KV
-experiments-core-v5/FP8-online/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E4M3-code_generation_lite-CODE-02.pt,GLM-5.3-Flash,CODE,02,E4M3,Online,KV
-experiments-core-v5/FP8-online/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,Hy4-Channel-INT4-w4a8,REPO,01,E4M3,Online,KV
-experiments-core-v5/FP8-online/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-LongBench-v2-Code-Repository-Understanding-REPO-01__mla_rope.pt,Hy4-Channel-INT4-w4a8,REPO,01,BF16,Online,mla_rope
-experiments-core-v5/FP8-online/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-LongBench-v2-Single-Document-QA-DOC-01.pt,Hy4-Channel-INT4-w4a8,DOC,01,E4M3,Online,KV
-experiments-core-v5/FP8-online/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-LongBench-v2-Single-Document-QA-DOC-01__mla_rope.pt,Hy4-Channel-INT4-w4a8,DOC,01,BF16,Online,mla_rope
-experiments-core-v5/FP8-online/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-WildChat-4.8M-CHAT-01.pt,Hy4-Channel-INT4-w4a8,CHAT,01,E4M3,Online,KV
-experiments-core-v5/FP8-online/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-WildChat-4.8M-CHAT-01__mla_rope.pt,Hy4-Channel-INT4-w4a8,CHAT,01,BF16,Online,mla_rope
-experiments-core-v5/FP8-online/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-code_generation_lite-CODE-02.pt,Hy4-Channel-INT4-w4a8,CODE,02,E4M3,Online,KV
-experiments-core-v5/FP8-online/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-code_generation_lite-CODE-02__mla_rope.pt,Hy4-Channel-INT4-w4a8,CODE,02,BF16,Online,mla_rope
-experiments-core-v5/FP8-online/Qwen3.8-27B/Qwen3.8-27B-FP8-E4M3-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,Qwen3.8-27B,REPO,01,E4M3,Online,KV
-experiments-core-v5/FP8-online/Qwen3.8-27B/Qwen3.8-27B-FP8-E4M3-LongBench-v2-Single-Document-QA-DOC-01.pt,Qwen3.8-27B,DOC,01,E4M3,Online,KV
-experiments-core-v5/FP8-online/Qwen3.8-27B/Qwen3.8-27B-FP8-E4M3-WildChat-4.8M-CHAT-01.pt,Qwen3.8-27B,CHAT,01,E4M3,Online,KV
-experiments-core-v5/FP8-online/Qwen3.8-27B/Qwen3.8-27B-FP8-E4M3-code_generation_lite-CODE-02.pt,Qwen3.8-27B,CODE,02,E4M3,Online,KV
-experiments-core-v5-e5m2/FP8-offline/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E5M2-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,GLM-5.3-Flash,REPO,01,E5M2,Offline,KV
-experiments-core-v5-e5m2/FP8-offline/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E5M2-LongBench-v2-Single-Document-QA-DOC-01.pt,GLM-5.3-Flash,DOC,01,E5M2,Offline,KV
-experiments-core-v5-e5m2/FP8-offline/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E5M2-WildChat-4.8M-CHAT-01.pt,GLM-5.3-Flash,CHAT,01,E5M2,Offline,KV
-experiments-core-v5-e5m2/FP8-offline/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E5M2-code_generation_lite-CODE-02.pt,GLM-5.3-Flash,CODE,02,E5M2,Offline,KV
-experiments-core-v5-e5m2/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E5M2-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,Hy4-Channel-INT4-w4a8,REPO,01,E5M2,Offline,KV
-experiments-core-v5-e5m2/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E5M2-LongBench-v2-Code-Repository-Understanding-REPO-01__mla_rope.pt,Hy4-Channel-INT4-w4a8,REPO,01,BF16,Offline,mla_rope
-experiments-core-v5-e5m2/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E5M2-LongBench-v2-Single-Document-QA-DOC-01.pt,Hy4-Channel-INT4-w4a8,DOC,01,E5M2,Offline,KV
-experiments-core-v5-e5m2/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E5M2-LongBench-v2-Single-Document-QA-DOC-01__mla_rope.pt,Hy4-Channel-INT4-w4a8,DOC,01,BF16,Offline,mla_rope
-experiments-core-v5-e5m2/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E5M2-WildChat-4.8M-CHAT-01.pt,Hy4-Channel-INT4-w4a8,CHAT,01,E5M2,Offline,KV
-experiments-core-v5-e5m2/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E5M2-WildChat-4.8M-CHAT-01__mla_rope.pt,Hy4-Channel-INT4-w4a8,CHAT,01,BF16,Offline,mla_rope
-experiments-core-v5-e5m2/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E5M2-code_generation_lite-CODE-02.pt,Hy4-Channel-INT4-w4a8,CODE,02,E5M2,Offline,KV
-experiments-core-v5-e5m2/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E5M2-code_generation_lite-CODE-02__mla_rope.pt,Hy4-Channel-INT4-w4a8,CODE,02,BF16,Offline,mla_rope
-experiments-core-v5-e5m2/FP8-offline/Qwen3.8-27B/Qwen3.8-27B-FP8-E5M2-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,Qwen3.8-27B,REPO,01,E5M2,Offline,KV
-experiments-core-v5-e5m2/FP8-offline/Qwen3.8-27B/Qwen3.8-27B-FP8-E5M2-LongBench-v2-Single-Document-QA-DOC-01.pt,Qwen3.8-27B,DOC,01,E5M2,Offline,KV
-experiments-core-v5-e5m2/FP8-offline/Qwen3.8-27B/Qwen3.8-27B-FP8-E5M2-WildChat-4.8M-CHAT-01.pt,Qwen3.8-27B,CHAT,01,E5M2,Offline,KV
-experiments-core-v5-e5m2/FP8-offline/Qwen3.8-27B/Qwen3.8-27B-FP8-E5M2-code_generation_lite-CODE-02.pt,Qwen3.8-27B,CODE,02,E5M2,Offline,KV
-experiments-core-v5-e5m2/FP8-online/Qwen3.8-27B/Qwen3.8-27B-FP8-E5M2-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,Qwen3.8-27B,REPO,01,E5M2,Online,KV
-experiments-core-v5-e5m2/FP8-online/Qwen3.8-27B/Qwen3.8-27B-FP8-E5M2-LongBench-v2-Single-Document-QA-DOC-01.pt,Qwen3.8-27B,DOC,01,E5M2,Online,KV
-experiments-core-v5-e5m2/FP8-online/Qwen3.8-27B/Qwen3.8-27B-FP8-E5M2-WildChat-4.8M-CHAT-01.pt,Qwen3.8-27B,CHAT,01,E5M2,Online,KV
-experiments-core-v5-e5m2/FP8-online/Qwen3.8-27B/Qwen3.8-27B-FP8-E5M2-code_generation_lite-CODE-02.pt,Qwen3.8-27B,CODE,02,E5M2,Online,KV
+input_file,model,category,sample_id,precision,quantization,component,platform
+experiments-core-v5/BF16/GLM-5.3-Flash/GLM-5.3-Flash-BF16-CHAT-01.pt,GLM-5.3-Flash,CHAT,01,BF16,Native,KV,RTX5090 Server
+experiments-core-v5/BF16/GLM-5.3-Flash/GLM-5.3-Flash-BF16-CODE-02.pt,GLM-5.3-Flash,CODE,02,BF16,Native,KV,RTX5090 Server
+experiments-core-v5/BF16/GLM-5.3-Flash/GLM-5.3-Flash-BF16-DOC-01.pt,GLM-5.3-Flash,DOC,01,BF16,Native,KV,RTX5090 Server
+experiments-core-v5/BF16/GLM-5.3-Flash/GLM-5.3-Flash-BF16-REPO-01.pt,GLM-5.3-Flash,REPO,01,BF16,Native,KV,RTX5090 Server
+experiments-core-v5/BF16/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,Hy4-Channel-INT4-w4a8,REPO,01,BF16,Native,KV,RTX5090 Server
+experiments-core-v5/BF16/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-LongBench-v2-Single-Document-QA-DOC-01.pt,Hy4-Channel-INT4-w4a8,DOC,01,BF16,Native,KV,RTX5090 Server
+experiments-core-v5/BF16/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-WildChat-4.8M-CHAT-01.pt,Hy4-Channel-INT4-w4a8,CHAT,01,BF16,Native,KV,RTX5090 Server
+experiments-core-v5/BF16/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-code_generation_lite-CODE-02.pt,Hy4-Channel-INT4-w4a8,CODE,02,BF16,Native,KV,RTX5090 Server
+experiments-core-v5/BF16/Qwen3.8-27B/Qwen3.8-27B-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,Qwen3.8-27B,REPO,01,BF16,Native,KV,RTX5090 Server
+experiments-core-v5/BF16/Qwen3.8-27B/Qwen3.8-27B-LongBench-v2-Single-Document-QA-DOC-01.pt,Qwen3.8-27B,DOC,01,BF16,Native,KV,RTX5090 Server
+experiments-core-v5/BF16/Qwen3.8-27B/Qwen3.8-27B-WildChat-4.8M-CHAT-01.pt,Qwen3.8-27B,CHAT,01,BF16,Native,KV,RTX5090 Server
+experiments-core-v5/BF16/Qwen3.8-27B/Qwen3.8-27B-code_generation_lite-CODE-02.pt,Qwen3.8-27B,CODE,02,BF16,Native,KV,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-01__c1_indexer.pt,DeepSeek-V4.1-Flash-1214-engram,REPO,01,RAW_BYTES,Native,c1_indexer,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-01__c1_kv.pt,DeepSeek-V4.1-Flash-1214-engram,REPO,01,RAW_BYTES,Native,c1_kv,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-01__c2_indexer.pt,DeepSeek-V4.1-Flash-1214-engram,REPO,01,RAW_BYTES,Native,c2_indexer,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-01__c2_kv.pt,DeepSeek-V4.1-Flash-1214-engram,REPO,01,RAW_BYTES,Native,c2_kv,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-01__draft_dsv4_swa_kv.pt,DeepSeek-V4.1-Flash-1214-engram,REPO,01,RAW_BYTES,Native,draft_dsv4_swa_kv,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Code-Repository-Understanding-REPO-01__dsv4_swa_kv.pt,DeepSeek-V4.1-Flash-1214-engram,REPO,01,RAW_BYTES,Native,dsv4_swa_kv,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-01__c1_indexer.pt,DeepSeek-V4.1-Flash-1214-engram,DOC,01,RAW_BYTES,Native,c1_indexer,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-01__c1_kv.pt,DeepSeek-V4.1-Flash-1214-engram,DOC,01,RAW_BYTES,Native,c1_kv,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-01__c2_indexer.pt,DeepSeek-V4.1-Flash-1214-engram,DOC,01,RAW_BYTES,Native,c2_indexer,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-01__c2_kv.pt,DeepSeek-V4.1-Flash-1214-engram,DOC,01,RAW_BYTES,Native,c2_kv,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-01__draft_dsv4_swa_kv.pt,DeepSeek-V4.1-Flash-1214-engram,DOC,01,RAW_BYTES,Native,draft_dsv4_swa_kv,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-LongBench-v2-Single-Document-QA-DOC-01__dsv4_swa_kv.pt,DeepSeek-V4.1-Flash-1214-engram,DOC,01,RAW_BYTES,Native,dsv4_swa_kv,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-01__c1_indexer.pt,DeepSeek-V4.1-Flash-1214-engram,CHAT,01,RAW_BYTES,Native,c1_indexer,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-01__c1_kv.pt,DeepSeek-V4.1-Flash-1214-engram,CHAT,01,RAW_BYTES,Native,c1_kv,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-01__c2_indexer.pt,DeepSeek-V4.1-Flash-1214-engram,CHAT,01,RAW_BYTES,Native,c2_indexer,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-01__c2_kv.pt,DeepSeek-V4.1-Flash-1214-engram,CHAT,01,RAW_BYTES,Native,c2_kv,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-01__draft_dsv4_swa_kv.pt,DeepSeek-V4.1-Flash-1214-engram,CHAT,01,RAW_BYTES,Native,draft_dsv4_swa_kv,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-WildChat-4.8M-CHAT-01__dsv4_swa_kv.pt,DeepSeek-V4.1-Flash-1214-engram,CHAT,01,RAW_BYTES,Native,dsv4_swa_kv,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-02__c1_indexer.pt,DeepSeek-V4.1-Flash-1214-engram,CODE,02,RAW_BYTES,Native,c1_indexer,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-02__c1_kv.pt,DeepSeek-V4.1-Flash-1214-engram,CODE,02,RAW_BYTES,Native,c1_kv,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-02__c2_indexer.pt,DeepSeek-V4.1-Flash-1214-engram,CODE,02,RAW_BYTES,Native,c2_indexer,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-02__c2_kv.pt,DeepSeek-V4.1-Flash-1214-engram,CODE,02,RAW_BYTES,Native,c2_kv,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-02__draft_dsv4_swa_kv.pt,DeepSeek-V4.1-Flash-1214-engram,CODE,02,RAW_BYTES,Native,draft_dsv4_swa_kv,RTX5090 Server
+experiments-core-v5/DeepSeek-NativeMixed/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-code_generation_lite-CODE-02__dsv4_swa_kv.pt,DeepSeek-V4.1-Flash-1214-engram,CODE,02,RAW_BYTES,Native,dsv4_swa_kv,RTX5090 Server
+experiments-core-v5/Exploratory-DS-RoPE-E4/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-FP8-E4M3-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,DeepSeek-V4.1-Flash-1214-engram,REPO,01,RAW_BYTES,Offline RoPE,Packed KV,RTX5090 Server
+experiments-core-v5/Exploratory-DS-RoPE-E4/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-FP8-E4M3-LongBench-v2-Single-Document-QA-DOC-01.pt,DeepSeek-V4.1-Flash-1214-engram,DOC,01,RAW_BYTES,Offline RoPE,Packed KV,RTX5090 Server
+experiments-core-v5/Exploratory-DS-RoPE-E4/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-FP8-E4M3-WildChat-4.8M-CHAT-01.pt,DeepSeek-V4.1-Flash-1214-engram,CHAT,01,RAW_BYTES,Offline RoPE,Packed KV,RTX5090 Server
+experiments-core-v5/Exploratory-DS-RoPE-E4/DeepSeek-V4.1-Flash-1214-engram/DeepSeek-V4.1-Flash-1214-Channel-INT4-w4a8-engram-FP8-E4M3-code_generation_lite-CODE-02.pt,DeepSeek-V4.1-Flash-1214-engram,CODE,02,RAW_BYTES,Offline RoPE,Packed KV,RTX5090 Server
+experiments-core-v5/FP8-offline/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E4M3-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,GLM-5.3-Flash,REPO,01,E4M3,Offline,KV,RTX5090 Server
+experiments-core-v5/FP8-offline/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E4M3-LongBench-v2-Single-Document-QA-DOC-01.pt,GLM-5.3-Flash,DOC,01,E4M3,Offline,KV,RTX5090 Server
+experiments-core-v5/FP8-offline/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E4M3-WildChat-4.8M-CHAT-01.pt,GLM-5.3-Flash,CHAT,01,E4M3,Offline,KV,RTX5090 Server
+experiments-core-v5/FP8-offline/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E4M3-code_generation_lite-CODE-02.pt,GLM-5.3-Flash,CODE,02,E4M3,Offline,KV,RTX5090 Server
+experiments-core-v5/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,Hy4-Channel-INT4-w4a8,REPO,01,E4M3,Offline,KV,RTX5090 Server
+experiments-core-v5/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-LongBench-v2-Code-Repository-Understanding-REPO-01__mla_rope.pt,Hy4-Channel-INT4-w4a8,REPO,01,BF16,Offline,mla_rope,RTX5090 Server
+experiments-core-v5/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-LongBench-v2-Single-Document-QA-DOC-01.pt,Hy4-Channel-INT4-w4a8,DOC,01,E4M3,Offline,KV,RTX5090 Server
+experiments-core-v5/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-LongBench-v2-Single-Document-QA-DOC-01__mla_rope.pt,Hy4-Channel-INT4-w4a8,DOC,01,BF16,Offline,mla_rope,RTX5090 Server
+experiments-core-v5/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-WildChat-4.8M-CHAT-01.pt,Hy4-Channel-INT4-w4a8,CHAT,01,E4M3,Offline,KV,RTX5090 Server
+experiments-core-v5/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-WildChat-4.8M-CHAT-01__mla_rope.pt,Hy4-Channel-INT4-w4a8,CHAT,01,BF16,Offline,mla_rope,RTX5090 Server
+experiments-core-v5/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-code_generation_lite-CODE-02.pt,Hy4-Channel-INT4-w4a8,CODE,02,E4M3,Offline,KV,RTX5090 Server
+experiments-core-v5/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-code_generation_lite-CODE-02__mla_rope.pt,Hy4-Channel-INT4-w4a8,CODE,02,BF16,Offline,mla_rope,RTX5090 Server
+experiments-core-v5/FP8-offline/Qwen3.8-27B/Qwen3.8-27B-FP8-E4M3-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,Qwen3.8-27B,REPO,01,E4M3,Offline,KV,RTX5090 Server
+experiments-core-v5/FP8-offline/Qwen3.8-27B/Qwen3.8-27B-FP8-E4M3-LongBench-v2-Single-Document-QA-DOC-01.pt,Qwen3.8-27B,DOC,01,E4M3,Offline,KV,RTX5090 Server
+experiments-core-v5/FP8-offline/Qwen3.8-27B/Qwen3.8-27B-FP8-E4M3-WildChat-4.8M-CHAT-01.pt,Qwen3.8-27B,CHAT,01,E4M3,Offline,KV,RTX5090 Server
+experiments-core-v5/FP8-offline/Qwen3.8-27B/Qwen3.8-27B-FP8-E4M3-code_generation_lite-CODE-02.pt,Qwen3.8-27B,CODE,02,E4M3,Offline,KV,RTX5090 Server
+experiments-core-v5/FP8-online/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E4M3-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,GLM-5.3-Flash,REPO,01,E4M3,Online,KV,RTX5090 Server
+experiments-core-v5/FP8-online/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E4M3-LongBench-v2-Single-Document-QA-DOC-01.pt,GLM-5.3-Flash,DOC,01,E4M3,Online,KV,RTX5090 Server
+experiments-core-v5/FP8-online/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E4M3-WildChat-4.8M-CHAT-01.pt,GLM-5.3-Flash,CHAT,01,E4M3,Online,KV,RTX5090 Server
+experiments-core-v5/FP8-online/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E4M3-code_generation_lite-CODE-02.pt,GLM-5.3-Flash,CODE,02,E4M3,Online,KV,RTX5090 Server
+experiments-core-v5/FP8-online/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,Hy4-Channel-INT4-w4a8,REPO,01,E4M3,Online,KV,RTX5090 Server
+experiments-core-v5/FP8-online/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-LongBench-v2-Code-Repository-Understanding-REPO-01__mla_rope.pt,Hy4-Channel-INT4-w4a8,REPO,01,BF16,Online,mla_rope,RTX5090 Server
+experiments-core-v5/FP8-online/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-LongBench-v2-Single-Document-QA-DOC-01.pt,Hy4-Channel-INT4-w4a8,DOC,01,E4M3,Online,KV,RTX5090 Server
+experiments-core-v5/FP8-online/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-LongBench-v2-Single-Document-QA-DOC-01__mla_rope.pt,Hy4-Channel-INT4-w4a8,DOC,01,BF16,Online,mla_rope,RTX5090 Server
+experiments-core-v5/FP8-online/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-WildChat-4.8M-CHAT-01.pt,Hy4-Channel-INT4-w4a8,CHAT,01,E4M3,Online,KV,RTX5090 Server
+experiments-core-v5/FP8-online/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-WildChat-4.8M-CHAT-01__mla_rope.pt,Hy4-Channel-INT4-w4a8,CHAT,01,BF16,Online,mla_rope,RTX5090 Server
+experiments-core-v5/FP8-online/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-code_generation_lite-CODE-02.pt,Hy4-Channel-INT4-w4a8,CODE,02,E4M3,Online,KV,RTX5090 Server
+experiments-core-v5/FP8-online/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E4M3-code_generation_lite-CODE-02__mla_rope.pt,Hy4-Channel-INT4-w4a8,CODE,02,BF16,Online,mla_rope,RTX5090 Server
+experiments-core-v5/FP8-online/Qwen3.8-27B/Qwen3.8-27B-FP8-E4M3-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,Qwen3.8-27B,REPO,01,E4M3,Online,KV,RTX5090 Server
+experiments-core-v5/FP8-online/Qwen3.8-27B/Qwen3.8-27B-FP8-E4M3-LongBench-v2-Single-Document-QA-DOC-01.pt,Qwen3.8-27B,DOC,01,E4M3,Online,KV,RTX5090 Server
+experiments-core-v5/FP8-online/Qwen3.8-27B/Qwen3.8-27B-FP8-E4M3-WildChat-4.8M-CHAT-01.pt,Qwen3.8-27B,CHAT,01,E4M3,Online,KV,RTX5090 Server
+experiments-core-v5/FP8-online/Qwen3.8-27B/Qwen3.8-27B-FP8-E4M3-code_generation_lite-CODE-02.pt,Qwen3.8-27B,CODE,02,E4M3,Online,KV,RTX5090 Server
+experiments-core-v5-e5m2/FP8-offline/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E5M2-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,GLM-5.3-Flash,REPO,01,E5M2,Offline,KV,RTX5090 Server
+experiments-core-v5-e5m2/FP8-offline/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E5M2-LongBench-v2-Single-Document-QA-DOC-01.pt,GLM-5.3-Flash,DOC,01,E5M2,Offline,KV,RTX5090 Server
+experiments-core-v5-e5m2/FP8-offline/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E5M2-WildChat-4.8M-CHAT-01.pt,GLM-5.3-Flash,CHAT,01,E5M2,Offline,KV,RTX5090 Server
+experiments-core-v5-e5m2/FP8-offline/GLM-5.3-Flash/GLM-5.3-Flash-FP8-E5M2-code_generation_lite-CODE-02.pt,GLM-5.3-Flash,CODE,02,E5M2,Offline,KV,RTX5090 Server
+experiments-core-v5-e5m2/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E5M2-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,Hy4-Channel-INT4-w4a8,REPO,01,E5M2,Offline,KV,RTX5090 Server
+experiments-core-v5-e5m2/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E5M2-LongBench-v2-Code-Repository-Understanding-REPO-01__mla_rope.pt,Hy4-Channel-INT4-w4a8,REPO,01,BF16,Offline,mla_rope,RTX5090 Server
+experiments-core-v5-e5m2/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E5M2-LongBench-v2-Single-Document-QA-DOC-01.pt,Hy4-Channel-INT4-w4a8,DOC,01,E5M2,Offline,KV,RTX5090 Server
+experiments-core-v5-e5m2/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E5M2-LongBench-v2-Single-Document-QA-DOC-01__mla_rope.pt,Hy4-Channel-INT4-w4a8,DOC,01,BF16,Offline,mla_rope,RTX5090 Server
+experiments-core-v5-e5m2/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E5M2-WildChat-4.8M-CHAT-01.pt,Hy4-Channel-INT4-w4a8,CHAT,01,E5M2,Offline,KV,RTX5090 Server
+experiments-core-v5-e5m2/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E5M2-WildChat-4.8M-CHAT-01__mla_rope.pt,Hy4-Channel-INT4-w4a8,CHAT,01,BF16,Offline,mla_rope,RTX5090 Server
+experiments-core-v5-e5m2/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E5M2-code_generation_lite-CODE-02.pt,Hy4-Channel-INT4-w4a8,CODE,02,E5M2,Offline,KV,RTX5090 Server
+experiments-core-v5-e5m2/FP8-offline/Hy4-Channel-INT4-w4a8/Hy4-Channel-INT4-w4a8-FP8-E5M2-code_generation_lite-CODE-02__mla_rope.pt,Hy4-Channel-INT4-w4a8,CODE,02,BF16,Offline,mla_rope,RTX5090 Server
+experiments-core-v5-e5m2/FP8-offline/Qwen3.8-27B/Qwen3.8-27B-FP8-E5M2-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,Qwen3.8-27B,REPO,01,E5M2,Offline,KV,RTX5090 Server
+experiments-core-v5-e5m2/FP8-offline/Qwen3.8-27B/Qwen3.8-27B-FP8-E5M2-LongBench-v2-Single-Document-QA-DOC-01.pt,Qwen3.8-27B,DOC,01,E5M2,Offline,KV,RTX5090 Server
+experiments-core-v5-e5m2/FP8-offline/Qwen3.8-27B/Qwen3.8-27B-FP8-E5M2-WildChat-4.8M-CHAT-01.pt,Qwen3.8-27B,CHAT,01,E5M2,Offline,KV,RTX5090 Server
+experiments-core-v5-e5m2/FP8-offline/Qwen3.8-27B/Qwen3.8-27B-FP8-E5M2-code_generation_lite-CODE-02.pt,Qwen3.8-27B,CODE,02,E5M2,Offline,KV,RTX5090 Server
+experiments-core-v5-e5m2/FP8-online/Qwen3.8-27B/Qwen3.8-27B-FP8-E5M2-LongBench-v2-Code-Repository-Understanding-REPO-01.pt,Qwen3.8-27B,REPO,01,E5M2,Online,KV,RTX5090 Server
+experiments-core-v5-e5m2/FP8-online/Qwen3.8-27B/Qwen3.8-27B-FP8-E5M2-LongBench-v2-Single-Document-QA-DOC-01.pt,Qwen3.8-27B,DOC,01,E5M2,Online,KV,RTX5090 Server
+experiments-core-v5-e5m2/FP8-online/Qwen3.8-27B/Qwen3.8-27B-FP8-E5M2-WildChat-4.8M-CHAT-01.pt,Qwen3.8-27B,CHAT,01,E5M2,Online,KV,RTX5090 Server
+experiments-core-v5-e5m2/FP8-online/Qwen3.8-27B/Qwen3.8-27B-FP8-E5M2-code_generation_lite-CODE-02.pt,Qwen3.8-27B,CODE,02,E5M2,Online,KV,RTX5090 Server

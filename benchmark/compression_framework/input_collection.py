@@ -39,7 +39,7 @@ def read_manifest(directory):
                 raise ValueError(f'Duplicate input in {path}: {key}')
             # Never publish source paths, notes or arbitrary inventory columns.
             fields = ('model', 'dataset', 'category', 'sample_id', 'sample',
-                      'precision', 'quantization', 'component', 'encoding')
+                      'precision', 'quantization', 'component', 'encoding', 'platform')
             rows[key] = {k: row[k].strip() for k in fields if (row.get(k) or '').strip()}
     return rows
 

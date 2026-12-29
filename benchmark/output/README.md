@@ -10,4 +10,6 @@ Outputs are local and excluded from Git, apart from this README and the director
 
 ## Comparison labels
 
+The optional `platform` column identifies the machine running the benchmark. For inputs shared across machines, set it in each output or show manifest.
+
 Place an optional UTF-8 `manifest.csv` in the experiment directory before report export. Match the full relative `input_file` in the results. Export applies the baseline manifest first, then the output manifest. For an existing `results.json`, select both files in Local results to preview labels without rerunning compression. See [Experiment metadata](../../README.md#experiment-metadata) for columns and examples.

@@ -28,14 +28,16 @@ The website also supports opening a local `results.json`. The file remains in th
 
 ## Adding comparison labels to existing measurements
 
+The optional `platform` column identifies the machine running the benchmark. For inputs shared across machines, set it in each output or show manifest.
+
 Place an optional UTF-8 `manifest.csv` beside `show/<experiment>/results.json`
 and rebuild the site, or select the JSON and CSV together in Local results.
 No tensors or benchmark rerun are required. The site build fails if no manifest paths match. See [Experiment metadata](../README.md#experiment-metadata) for the shared schema and matching rules. See [the experiments manifest](experiments/manifest.csv).
 
 ```csv
-input_file,model,category,sample_id,precision,quantization,component
-run/FP8-online/Qwen/cache.pt,Qwen,CHAT,01,E4M3,Online,KV
-run/FP8-offline/Qwen/cache.pt,Qwen,CHAT,01,E4M3,Offline,KV
+input_file,model,category,sample_id,precision,quantization,component,platform
+run/FP8-online/Qwen/cache.pt,Qwen,CHAT,01,E4M3,Online,KV,RTX5090 Server
+run/FP8-offline/Qwen/cache.pt,Qwen,CHAT,01,E4M3,Offline,KV,RTX5090 Server
 ```
 
 Use the complete relative `input_file` from each JSON dataset. Duplicate keys are invalid.

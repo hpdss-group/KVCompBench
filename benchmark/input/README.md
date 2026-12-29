@@ -37,4 +37,6 @@ At run time, the framework stores the README text, relative paths, SHA-256 value
 
 ## Comparison labels
 
+The optional `platform` column identifies the machine running the benchmark. For inputs shared across machines, set it in each output or show manifest.
+
 Place an optional UTF-8 `manifest.csv` beside the collection README before benchmarking. For `benchmark/input/run/BF16/qwen.pt`, the manifest in `run/` accepts either `BF16/qwen.pt` or `run/BF16/qwen.pt` when the input root is `benchmark/input/`. See [Experiment metadata](../../README.md#experiment-metadata) for columns and examples.
